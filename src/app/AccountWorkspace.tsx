@@ -101,7 +101,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
   const currentOrder = filteredOrders.find(order => !["Completed", "Declined", "Cancelled"].includes(order.status)) || filteredOrders[0];
   const newUpdates = filteredOrders.reduce((count, order) => count + (order.messages || []).filter(message => message.from === "studio").length, 0);
   const accountUpdates = useMemo(() => filteredOrders.flatMap(order => [
-    { id: order.id + ":status", title: order.serviceName + " · " + order.status, detail: order.status === "New request" ? "Your request is saved in this account and is awaiting review." : "Current request status", createdAt: order.statusUpdatedAt || order.createdAt, kind: "status" as const },
+    { id: order.id + ":status", title: order.serviceName + " · " + order.status, detail: order.status === "New request" ? "Your request is saved in your Kavon account and is awaiting review." : "Current request status", createdAt: order.statusUpdatedAt || order.createdAt, kind: "status" as const },
     ...(order.messages || []).filter(message => message.from === "studio").map(message => ({ id: message.id, title: "Message from " + businessName, detail: message.text || (message.attachment ? "A file was shared with your request." : "A new request message is available."), createdAt: message.createdAt, kind: "message" as const }))
   ]).sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()).slice(0, 6), [filteredOrders, businessName]);
   const monogram = businessName.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "B";
@@ -221,9 +221,9 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
     <header className="sd-account-masthead">
       <div className="sd-account-brand-lockup">
         <span className="sd-account-brand-mark" aria-hidden="true">{monogram}<span className="sd-account-heart">♥</span></span>
-        <div><span className="sd-account-overline">{businessName}</span><strong>Customer account</strong></div>
+        <div><span className="sd-account-overline">{businessName}</span><strong>Your account</strong></div>
       </div>
-      <span className="sd-account-ready"><span aria-hidden="true">●</span> {syncStatus === "synced" ? "Synced with Kavon" : syncStatus === "offline" ? "Offline · saved on device" : syncStatus === "connecting" ? "Connecting account…" : "Sync needs attention"}</span>
+      <span className="sd-account-ready"><span aria-hidden="true">●</span> {syncStatus === "synced" ? "Connected · Kavon" : syncStatus === "offline" ? "Offline · saved on this device" : syncStatus === "connecting" ? "Connecting securely…" : "Sync needs attention"}</span>
     </header>
 
     {!googleConnected && <div className="sd-google-account-row">
@@ -240,7 +240,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
     </div>
 
     <section className="sd-care-card" aria-labelledby="sd-care-title">
-      <div className="sd-care-topline"><div className="sd-care-heading"><span className="sd-kicker">YOUR CUSTOMER SPACE</span><h2 id="sd-care-title">Your current request</h2></div><span className="sd-availability" style={{ "--availability-color": availabilityColor } as React.CSSProperties}><i />{availabilityLabel}</span></div>
+      <div className="sd-care-topline"><div className="sd-care-heading"><span className="sd-kicker">YOUR KAVON SPACE</span><h2 id="sd-care-title">Your current request</h2></div><span className="sd-availability" style={{ "--availability-color": availabilityColor } as React.CSSProperties}><i />{availabilityLabel}</span></div>
       {currentOrder ? <>
         <div className="sd-care-request"><div><span className="sd-care-label">REQUEST DETAILS</span><h3>{currentOrder.serviceItems?.length ? currentOrder.serviceItems.map(item => item.name).join(" + ") : currentOrder.serviceName}</h3><p>Received {timeAgo(currentOrder.createdAt)} · {formatShortDate(currentOrder.createdAt)} · {typeof currentOrder.quotedPrice === "number" ? "Proposed quote · " + money(currentOrder.quotedPrice) : currentOrder.serviceItems?.some(item => item.specialId) ? "Special price captured · " + money(currentOrder.price) : currentOrder.serviceItems?.some(item => item.price === 0) ? "Quote to be confirmed" : "Catalogue estimate · " + money(currentOrder.price)}</p></div><span className="sd-care-status">{currentOrder.status}</span></div>
         {currentOrder.syncState && <div className={`sd-care-sync-status is-${currentOrder.syncState}`} role="status"><span aria-hidden="true">●</span> {syncStateLabel(currentOrder.syncState)}{currentOrder.syncState === "failed" && <button type="button" onClick={() => onRetryOrder(currentOrder)} disabled={!online}>Retry sync</button>}</div>}
@@ -251,7 +251,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
 
     <div className={"sd-account-quick-stats" + (!currentOrder || selectedServices.length ? " has-no-action" : "")} aria-label="Account summary">
       <div><strong>{openOrders}</strong><span>Active {openOrders === 1 ? "request" : "requests"}</span></div>
-      <div><strong>{newUpdates}</strong><span>Business {newUpdates === 1 ? "message" : "messages"}</span></div>
+      <div><strong>{newUpdates}</strong><span>Kavon {newUpdates === 1 ? "message" : "messages"}</span></div>
       {currentOrder && !selectedServices.length && <button type="button" onClick={onNewRequest}>＋ Start another request</button>}
     </div>
 
@@ -263,7 +263,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
     {requestForm}
 
     <nav className="sd-account-quick-links" aria-label="Your account">
-      <div><span className="sd-kicker">YOUR ACCOUNT</span><strong>View details</strong></div>
+      <div><span className="sd-kicker">YOUR ACCOUNT</span><strong>Go to</strong></div>
       <a href="#care-requests">Requests</a>
       <button type="button" onClick={() => { if (currentOrder) { setOpenThread(currentOrder.id); window.setTimeout(() => document.getElementById("care-messages-" + currentOrder.id)?.scrollIntoView({behavior:"smooth",block:"start"}), 120); } else document.getElementById("care-requests")?.scrollIntoView({behavior:"smooth"}); }}>Messages</button>
       <button type="button" onClick={() => { if (currentOrder) { setOpenThread(currentOrder.id); window.setTimeout(() => document.getElementById("care-receipts-" + currentOrder.id)?.scrollIntoView({behavior:"smooth",block:"start"}), 120); } else document.getElementById("care-requests")?.scrollIntoView({behavior:"smooth"}); }}>Receipts</button>
@@ -291,8 +291,8 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
     </section>}
 
     <section className="sd-account-detail-section" id="care-requests">
-      <div className="sd-account-detail-heading"><div><span className="sd-kicker">RECENT ACTIVITY</span><h2>Your updates</h2></div><span>{accountUpdates.length} updates</span></div>
-      {accountUpdates.length ? <ol className="sd-care-feed">{accountUpdates.slice(0,5).map(update=><li key={update.id}><span className={update.kind === "message" ? "is-message" : "is-status"} aria-hidden="true">{update.kind === "message" ? "✉" : "♥"}</span><div><strong>{update.title}</strong><p>{update.detail}</p>{update.createdAt && <time>{formatShortDate(update.createdAt)}</time>}</div></li>)}</ol> : <p className="sd-account-notification-empty">Your updates will appear here when the business responds or changes your request status.</p>}
+      <div className="sd-account-detail-heading"><div><span className="sd-kicker">REQUEST ACTIVITY</span><h2>Updates &amp; messages</h2></div><span>{accountUpdates.length} updates</span></div>
+      {accountUpdates.length ? <ol className="sd-care-feed">{accountUpdates.slice(0,5).map(update=><li key={update.id}><span className={update.kind === "message" ? "is-message" : "is-status"} aria-hidden="true">{update.kind === "message" ? "✉" : "♥"}</span><div><strong>{update.title}</strong><p>{update.detail}</p>{update.createdAt && <time>{formatShortDate(update.createdAt)}</time>}</div></li>)}</ol> : <p className="sd-account-notification-empty">Your updates will appear here when Kavon responds or your request status changes.</p>}
       {filteredOrders.length > 0 && <div className="sd-care-request-list">{filteredOrders.map(order => {
         const messages = order.messages || [];
         const expanded = openThread === order.id;
@@ -308,7 +308,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
             <div className="sd-account-order-actions"><span>{messages.length} {messages.length === 1 ? "message" : "messages"}</span><button className="sd-account-secondary-action" type="button" aria-expanded={expanded} onClick={() => setOpenThread(expanded ? null : order.id)}>{expanded ? "Close conversation" : "Open conversation →"}</button></div>
             <div id={"care-receipts-" + order.id}><ReceiptDocument businessName={businessName} currency={currency} accentColor={accentColor} receiptProfile={receiptProfile} order={order} /></div>
             {expanded && <section className="sd-account-conversation" id={"care-messages-" + order.id} aria-label={`Conversation for ${order.serviceName}`}>
-              <div className="sd-account-conversation-heading"><div><span className="sd-kicker">YOUR CONVERSATION</span><h4>{order.serviceName}</h4></div></div>
+              <div className="sd-account-conversation-heading"><div><span className="sd-kicker">KAVON CONVERSATION</span><h4>{order.serviceName}</h4></div></div>
               <p className="sd-account-demo-explainer">Messages are linked to this request and synchronise with Kavon when connected.</p>
               <div className="sd-account-messages" aria-live="polite">{messages.length ? messages.map(message => <article key={message.id} className={`sd-account-message is-${message.from}`}><div><strong>{message.from === "customer" ? "You" : businessName}</strong><time>{prettyDate(message.createdAt)}</time></div>{message.text && <p>{message.text}</p>}{message.attachment && <a href={message.attachment.url} target="_blank" rel="noreferrer">↗ {message.attachment.name} · Open attachment</a>}</article>) : <p className="sd-account-message-empty">No messages yet. Send a question to start the conversation.</p>}</div>
               <form className="sd-account-composer" onSubmit={event => { event.preventDefault(); sendMessage(order); }}>
