@@ -19,7 +19,7 @@ type Props = {
   onTrack: (event: string, details?: { screen?: string; serviceId?: string; serviceName?: string }) => void;
 };
 
-const HISTORY_KEY = "prospec:guide-history:v1";
+const HISTORY_KEY = "kavon:guide-history:v1";
 
 const screenTips: Record<string, string> = {
   store: "Browsing the Store? I can compare the available offers or take you to a request.",
@@ -68,7 +68,7 @@ export default function ServiceGuide({ view, screen, services, requestCount, onC
     if (!screen || previousScreen.current === screen) return;
     previousScreen.current = screen;
     try {
-      const key = "prospec:guide-events:v1";
+      const key = "kavon:guide-events:v1";
       const previous = JSON.parse(window.sessionStorage.getItem(key) || "[]") as { event: string; screen: string; at: string; serviceId?: string; serviceName?: string }[];
       window.sessionStorage.setItem(key, JSON.stringify([...previous, { event: "screen-change", screen, at: new Date().toISOString() }].slice(-60)));
     } catch { /* local funnel measurement must never block navigation */ }
@@ -101,7 +101,7 @@ export default function ServiceGuide({ view, screen, services, requestCount, onC
   function track(event: string, details: { serviceId?: string; serviceName?: string } = {}) {
     onTrackRef.current(event, { screen, ...details });
     try {
-      const key = "prospec:guide-events:v1";
+      const key = "kavon:guide-events:v1";
       const previous = JSON.parse(window.sessionStorage.getItem(key) || "[]") as { event: string; screen: string; at: string; serviceId?: string; serviceName?: string }[];
       window.sessionStorage.setItem(key, JSON.stringify([...previous, { event, screen, at: new Date().toISOString(), ...details }].slice(-60)));
     } catch { /* local funnel measurement must never block navigation */ }
@@ -114,11 +114,11 @@ export default function ServiceGuide({ view, screen, services, requestCount, onC
     setLastChoice(service.id);
     let previousSelections = 0;
     try {
-      const events = JSON.parse(window.sessionStorage.getItem("prospec:guide-events:v1") || "[]") as { event: string; serviceId?: string }[];
+      const events = JSON.parse(window.sessionStorage.getItem("kavon:guide-events:v1") || "[]") as { event: string; serviceId?: string }[];
       previousSelections = events.filter(item => item.event === "offer-selected" && item.serviceId === service.id).length;
     } catch { /* repeat detection is optional */ }
     track("offer-selected", { serviceId: service.id, serviceName: service.name });
-    say(`${service.name} · ${service.price > 0 ? "P" + service.price.toLocaleString("en-BW") : "quotation on request"}. ${service.description} Choose “Enquire about this item” to send your request to Prospec.`);
+    say(`${service.name} · ${service.price > 0 ? "P" + service.price.toLocaleString("en-BW") : "quotation on request"}. ${service.description} Choose “Enquire about this item” to send your request to Kavon.`);
     if (previousSelections > 0) say(`You’ve revisited ${service.name}. Want to compare it with another offer before requesting?`);
   }
   function runAction(action: string) {
