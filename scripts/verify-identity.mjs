@@ -17,7 +17,7 @@ const packageLock = JSON.parse(read("package-lock.json"));
 const firestoreIndexes = JSON.parse(read("firestore.indexes.json"));
 const workflow = read(".github/workflows/verify.yml");
 const projectGuidance = read("AGENTS.md") + read("DESIGN.md");
-const catalogueSeed = read("src/lib/prospec-catalogue.ts");
+const catalogueSeed = read("src/lib/kavon-catalogue.ts");
 const workspaceApi = read("src/app/api/admin/workspace/route.ts");
 
 if (packageJson.name !== "kavon-group") failures.push("package: project name is not Kavon");
