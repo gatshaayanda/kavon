@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getProspecAdminAuth, getProspecAdminDb } from "@/lib/firebase/admin";
+import { getKavonAdminAuth, getKavonAdminDb } from "@/lib/firebase/admin";
 import type { QueryDocumentSnapshot } from "firebase-admin/firestore";
 
 export const runtime = "nodejs";
@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "A verified Google sign-in is required to recover customer requests." }, { status: 400 });
     }
 
-    const adminAuth = getProspecAdminAuth();
+    const adminAuth = getKavonAdminAuth();
     const google = await adminAuth.verifyIdToken(body.googleIdToken, true);
     // A Google-linked anonymous account can retain "anonymous" as the
     // token's original sign-in provider. Verify the linked provider against
@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
     const googleUser = await adminAuth.getUser(google.uid);
     const hasGoogleProvider = googleUser.providerData.some(provider => provider.providerId === "google.com");
     if (!hasGoogleProvider || !googleUser.emailVerified || !googleUser.email) {
-      return NextResponse.json({ error: "Use a verified Google account to recover your Prospec customer records." }, { status: 403 });
+      return NextResponse.json({ error: "Use a verified Google account to recover your Kavon customer records." }, { status: 403 });
     }
 
     // The saved guest token may be stale after an account-collision sign-in.
@@ -38,17 +38,17 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const db = getProspecAdminDb();
+    const db = getKavonAdminDb();
     const googleEmail = googleUser.email.trim().toLowerCase();
     const candidates = new Map<string, QueryDocumentSnapshot>();
     if (guestUid && guestUid !== google.uid) {
-      const byGuest = await db.collection("prospecEnquiries").where("customerId", "==", guestUid).get();
+      const byGuest = await db.collection("kavonEnquiries").where("customerId", "==", guestUid).get();
       for (const enquiry of byGuest.docs) candidates.set(enquiry.id, enquiry);
     }
 
     // Also recover when the browser lost its guest handoff token. Only records
     // whose saved email matches the verified Google email can be reassigned.
-    const byEmail = await db.collection("prospecEnquiries").where("email", "==", googleEmail).get();
+    const byEmail = await db.collection("kavonEnquiries").where("email", "==", googleEmail).get();
     for (const enquiry of byEmail.docs) candidates.set(enquiry.id, enquiry);
 
     let migrated = 0;
@@ -80,8 +80,8 @@ export async function POST(request: NextRequest) {
       migrated += group.length;
     }
 
-    const guestProfileRef = guestUid ? db.collection("prospecCustomers").doc(guestUid) : null;
-    const googleProfileRef = db.collection("prospecCustomers").doc(google.uid);
+    const guestProfileRef = guestUid ? db.collection("kavonCustomers").doc(guestUid) : null;
+    const googleProfileRef = db.collection("kavonCustomers").doc(google.uid);
     const [guestProfileSnapshot, googleProfileSnapshot] = await Promise.all([
       guestProfileRef ? guestProfileRef.get() : Promise.resolve(null),
       googleProfileRef.get(),
@@ -100,6 +100,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ ok: true, migrated });
   } catch {
-    return NextResponse.json({ error: "Prospec could not securely recover the previous customer records. Keep this signed-in session and try again shortly." }, { status: 503 });
+    return NextResponse.json({ error: "Kavon could not securely recover the previous customer records. Keep this signed-in session and try again shortly." }, { status: 503 });
   }
 }
