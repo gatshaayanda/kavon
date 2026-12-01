@@ -340,3 +340,18 @@ html{scroll-behavior:smooth;scroll-padding-top:90px}
 .kavon-availability.is-available:before{background:#788b72}
 .kavon-availability.is-limited:before{background:#b7791f}
 .kavon-availability.is-unavailable:before{background:#a45e50}
+
+
+/* Use the supplied Kavon artwork consistently in the Store and owner workspace. */
+.kavon-wordmark-image{display:block;width:136px;height:46px;object-fit:contain;object-position:left center}
+@media(max-width:520px){.kavon-wordmark-image{width:116px;height:40px}}
+.serviceDemo .sd-admin .sd-os-heading{background:linear-gradient(120deg,#fff 0%,#f8faf6 100%);border:1px solid #dfe6dc;border-left:4px solid #47664f;box-shadow:0 5px 18px rgba(25,40,30,.06);color:#172820}
+.serviceDemo .sd-admin .sd-os-heading:before{content:"";width:74px;height:48px;border:0;border-radius:0;background:url("/kavonlogo.png") center/contain no-repeat;box-shadow:none}
+.serviceDemo .sd-admin .sd-os-heading .sd-kicker,.serviceDemo .sd-admin .sd-growth-heading .sd-kicker{color:#47664f}
+.serviceDemo .sd-admin .sd-os-heading .sd-owner-greeting{color:#657168}
+.serviceDemo .sd-admin .sd-os-heading h1{color:#172820}
+.serviceDemo .sd-admin .sd-os-heading h1 em{color:#47664f}
+.serviceDemo .sd-admin .sd-os-heading p,.serviceDemo .sd-admin .sd-growth-heading p{color:#56645a!important}
+.serviceDemo .sd-admin .sd-os-heading p strong{color:#172820}
+.serviceDemo .sd-admin .sd-os-status{background:#eaf0e8;border:1px solid #cbd8c8;color:#47664f}
+@media(max-width:760px){.serviceDemo .sd-admin .sd-os-heading:before{width:48px;height:36px}}
