@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { hasKavonAdminSession } from "@/lib/admin-session";
 import { hasKavonGrowthSession } from "@/lib/growth-session";
 import { getKavonAdminDb } from "@/lib/firebase/admin";
-import { kavonCategories } from "@/lib/prospec-catalogue";
+import { KAVON_CATALOGUE_SEED_VERSION, kavonCatalogue, kavonCategories } from "@/lib/prospec-catalogue";
 
 export const runtime = "nodejs";
 
@@ -14,10 +14,37 @@ export async function GET(request: NextRequest) {
   try {
     const adminDb = getKavonAdminDb();
     const storefrontRef = adminDb.collection("kavonPublic").doc("storefront");
-    const [storefront, enquiries] = await Promise.all([
-      storefrontRef.get(),
-      adminDb.collection("kavonEnquiries").orderBy("createdAt", "desc").limit(500).get(),
-    ]);
+    let storefront = await storefrontRef.get();
+    // One-time owner-triggered migration: replace the inherited multi-business
+    // catalogue with Kavon's approved event-services seed. Customer enquiries
+    // live in their own collection and are deliberately left untouched.
+    if (owner && storefront.data()?.catalogueSeedVersion !== KAVON_CATALOGUE_SEED_VERSION) {
+      const previous = storefront.data() || {};
+      const seededStorefront = {
+        catalogueSeedVersion: KAVON_CATALOGUE_SEED_VERSION,
+        services: kavonCatalogue,
+        specials: [],
+        availability: previous.availability === "limited" || previous.availability === "unavailable" ? previous.availability : "available",
+        announcement: "",
+        announcementActive: false,
+        announcementImage: "",
+        rewardActive: false,
+        rewardTitle: "",
+        rewardDescription: "",
+        rewardImage: "",
+        discountAmount: 0,
+        receiptProfile: {
+          legalName: "Kavon Group",
+          registration: "",
+          address: "",
+          footer: "Thank you for choosing Kavon Group.",
+        },
+        updatedAt: new Date().toISOString(),
+      };
+      await storefrontRef.set(seededStorefront);
+      storefront = await storefrontRef.get();
+    }
+    const enquiries = await adminDb.collection("kavonEnquiries").orderBy("createdAt", "desc").limit(500).get();
     return NextResponse.json({
       storefront: storefront.exists ? (growth ? Object.fromEntries(Object.entries(storefront.data() || {}).filter(([key]) => key !== "specials")) : storefront.data()) : null,
       enquiries: enquiries.docs.map(doc => {
