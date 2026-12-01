@@ -12,7 +12,18 @@ const pwaRegister = read("src/app/pwa-register.tsx");
 const sw = read("public/sw.js");
 const installCss = read("src/app/install-card.css");
 const page = read("src/app/page.tsx");
+const packageJson = JSON.parse(read("package.json"));
+const packageLock = JSON.parse(read("package-lock.json"));
+const workflow = read(".github/workflows/verify.yml");
+const projectGuidance = read("AGENTS.md") + read("DESIGN.md");
 
+if (packageJson.name !== "kavon-group") failures.push("package: project name is not Kavon");
+if (packageLock.name !== "kavon-group" || packageLock.packages?.[""]?.name !== "kavon-group") failures.push("lockfile: package identity does not match Kavon");
+if (!workflow.startsWith("name: Verify Kavon")) failures.push("workflow: verification workflow still carries a previous project identity");
+if (/prospec/i.test(projectGuidance)) failures.push("project guidance: previous source-business identity remains");
+for (const obsolete of ["public/ProspecLogo.png","public/prospec-icon.svg","public/prospec-wordmark.svg","public/icon.svg","docs/PROSPEC-REMAINING-WORK.md","docs/PROSPEC-ROADMAP.md"]) {
+  if (fs.existsSync(path.join(root,obsolete))) failures.push(obsolete+": obsolete source identity file remains");
+}
 if (manifest.name !== "Kavon Group | Events & Experiences") failures.push("manifest: wrong Kavon application name");
 if (manifest.short_name !== "Kavon") failures.push("manifest: wrong short name");
 if (manifest.theme_color !== "#172820") failures.push("manifest: wrong theme colour");
@@ -62,4 +73,4 @@ if (failures.length) {
   failures.forEach(item=>console.error(" - "+item));
   process.exit(1);
 }
-console.log("Kavon identity and protected PWA checks passed.");
+console.log("Kavon identity, project metadata and protected PWA checks passed.");
