@@ -20,7 +20,7 @@ check(sw.includes("sensitiveQuery.test(key)") && sw.includes("responseOrigin ===
 check(sw.includes("response.status >= 500") && sw.includes("networkFirstNavigation(request, event)"), "cached public pages must recover from transient server errors");
 check(page.includes('caches.open("kavon-shell-v3")') && page.includes('shell.match("/")') && page.includes('shell.match("/offline")'), "Store must detect the current Kavon offline shell");
 check(page.includes('window.localStorage.setItem(getStorageKey(STORAGE_KEY), JSON.stringify(data))'), "customer/admin preview changes must be synchronously saved before success feedback");
-check(page.includes("prospecCatalogue") && page.includes("prospecDivisions") && page.includes("catalogueDivision"), "Kavon Store must render its filterable service categories");
+check(page.includes("kavonCatalogue") && page.includes("kavonCategories") && page.includes("catalogueDivision"), "Kavon Store must render its filterable service categories");
 check(page.includes("Quote on request") && page.includes("service.custom || service.price <= 0"), "unpriced catalogue items must remain requestable without showing P0");
 check(firebaseClient.includes("persistentLocalCache") && firebaseClient.includes("persistentMultipleTabManager"), "Firestore must retain persistent multi-tab offline cache");
 check(page.includes("ensureCustomerAuth()") && page.includes("onSnapshot(enquiriesQuery"), "customer requests must use persistent Firebase identity and live Firestore updates");
