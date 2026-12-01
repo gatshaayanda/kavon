@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { hasKavonAdminSession } from "@/lib/admin-session";
 import { hasKavonGrowthSession } from "@/lib/growth-session";
 import { getKavonAdminDb } from "@/lib/firebase/admin";
+import { kavonCategories } from "@/lib/prospec-catalogue";
 
 export const runtime = "nodejs";
 
@@ -57,7 +58,7 @@ export async function PUT(request: NextRequest) {
       const existingData = existingSnapshot.data() || {};
       const existingServices = Array.isArray(existingData.services) ? existingData.services as Record<string, unknown>[] : [];
       const division = typeof body.division === "string" ? body.division : "";
-      const allowedDivisions = ["Kavon AG", "Kavon Supplies", "Kavon NFC", "Kavon AG Printing"];
+      const allowedDivisions = kavonCategories.map(category => category.name);
       if (growth && !allowedDivisions.includes(division)) return NextResponse.json({ error: "That division is not available to Growth Desk." }, { status: 403 });
       if (growth) {
         const existingSpecials = Array.isArray(existingData.specials) ? existingData.specials as Record<string, unknown>[] : [];
