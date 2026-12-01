@@ -14,6 +14,7 @@ const installCss = read("src/app/install-card.css");
 const page = read("src/app/page.tsx");
 const packageJson = JSON.parse(read("package.json"));
 const packageLock = JSON.parse(read("package-lock.json"));
+const firestoreIndexes = JSON.parse(read("firestore.indexes.json"));
 const workflow = read(".github/workflows/verify.yml");
 const projectGuidance = read("AGENTS.md") + read("DESIGN.md");
 
@@ -24,6 +25,8 @@ if (/prospec/i.test(projectGuidance)) failures.push("project guidance: previous 
 for (const obsolete of ["public/ProspecLogo.png","public/prospec-icon.svg","public/prospec-wordmark.svg","public/icon.svg","docs/PROSPEC-REMAINING-WORK.md","docs/PROSPEC-ROADMAP.md"]) {
   if (fs.existsSync(path.join(root,obsolete))) failures.push(obsolete+": obsolete source identity file remains");
 }
+if (!firestoreIndexes.indexes?.some(index => index.collectionGroup === "kavonEnquiries")) failures.push("Firestore indexes: Kavon customer enquiry query index missing");
+if (firestoreIndexes.indexes?.some(index => index.collectionGroup === "prospecEnquiries")) failures.push("Firestore indexes: previous customer enquiry collection index remains");
 if (manifest.name !== "Kavon Group | Events & Experiences") failures.push("manifest: wrong Kavon application name");
 if (manifest.short_name !== "Kavon") failures.push("manifest: wrong short name");
 if (manifest.theme_color !== "#172820") failures.push("manifest: wrong theme colour");
