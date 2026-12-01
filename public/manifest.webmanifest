@@ -1,0 +1,38 @@
+{
+  "id": "/",
+  "name": "Prospec Group | Pitbulls of Branding",
+  "short_name": "Prospec",
+  "description": "Marketing, procurement, NFC digital identity and printing from Prospec Group, Botswana.",
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "background_color": "#20272D",
+  "theme_color": "#00B9C7",
+  "icons": [
+    {
+      "src": "/prospec-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/prospec-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/prospec-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

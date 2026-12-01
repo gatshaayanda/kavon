@@ -1,0 +1,87 @@
+/* Compact, dismissible install card: fixed to the bottom edge, matching the original Iteration 13/Africhiko placement. */
+.i13-install-card{position:fixed;left:16px;right:16px;bottom:16px;z-index:1205;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;max-width:390px;margin:0 auto;padding:14px;background:#fff;color:#111318;border:1px solid rgba(17,19,24,.14);border-radius:16px;box-shadow:0 12px 34px rgba(0,0,0,.18)}
+.i13-install-brand{display:flex;align-items:center;gap:10px;min-width:0;padding-right:26px}
+.i13-install-brand>span:last-child{display:grid;gap:3px;min-width:0}
+.i13-install-brand strong{font-size:.78rem;letter-spacing:.07em;font-weight:900}
+.i13-install-brand small{font-size:.66rem;color:#626773;letter-spacing:.08em}
+.i13-install-mark{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:11px;background:#155eef;color:#fff;font-weight:950;font-size:1.05rem}
+.i13-install-close{position:absolute;right:8px;top:7px;width:28px;height:28px;border:0;border-radius:50%;background:#f0f1f4;color:#333;font-size:1.25rem;line-height:1;cursor:pointer}
+.i13-install-action{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:11px 13px;border:0;border-radius:10px;background:#155eef;color:#fff;font:inherit;font-size:.86rem;font-weight:850;cursor:pointer}
+.i13-install-action:focus-visible,.i13-install-close:focus-visible{outline:3px solid #7da5ff;outline-offset:3px}
+@media(min-width:700px){.i13-install-card{left:auto;right:18px;bottom:18px;width:350px;margin:0}}
+
+/* User-controlled compact/collapsed presentation; native install lifecycle is unchanged. */
+.i13-install-collapse{position:absolute;right:40px;top:7px;width:28px;height:28px;border:0;border-radius:50%;background:#eef8f9;color:#075b63;font-size:1.1rem;line-height:1;cursor:pointer}
+.i13-install-collapse:focus-visible{outline:3px solid #00b9c7;outline-offset:3px}
+.i13-install-card.is-collapsed{grid-template-columns:minmax(0,1fr) auto;gap:0;padding:8px 42px 8px 9px;min-height:58px}
+.i13-install-card.is-collapsed .i13-install-brand{gap:8px;padding-right:4px}
+.i13-install-card.is-collapsed .i13-install-mark{flex-basis:34px;width:34px;height:34px;border-radius:9px}
+.i13-install-card.is-collapsed .i13-install-brand strong{font-size:.7rem}
+.i13-install-card.is-collapsed .i13-install-brand small{font-size:.58rem}
+.i13-install-card.is-collapsed .i13-install-action{grid-column:2;grid-row:1;width:auto;min-width:84px;min-height:36px;padding:7px 9px;border-radius:8px;font-size:.72rem}
+.i13-install-card.is-collapsed .i13-install-collapse{right:40px;top:50%;transform:translateY(-50%)}
+.i13-install-card.is-collapsed .i13-install-close{right:7px;top:50%;transform:translateY(-50%)}
+@media(max-width:420px){.i13-install-card{left:10px;right:10px;bottom:16px;width:auto}.i13-install-card.is-collapsed{left:8px;right:8px;width:auto;padding-left:8px}.i13-install-card.is-collapsed .i13-install-action{min-width:72px;font-size:.68rem}}
+
+/* Prospec branded install prompt; native prompt lifecycle and protected placement remain unchanged. */
+.i13-install-card{border:1px solid rgba(0,185,199,.42);background:linear-gradient(145deg,#ffffff 0%,#f2fbfb 100%);box-shadow:0 16px 42px rgba(0,0,0,.24),0 0 0 1px rgba(0,185,199,.08)}
+.i13-install-mark{background:linear-gradient(145deg,#00b9c7,#087c86);color:#082329;box-shadow:0 5px 14px rgba(0,185,199,.22)}
+.i13-install-brand strong{color:#17252a;font-size:.8rem;letter-spacing:.075em}
+.i13-install-brand small{color:#4d666c;font-size:.68rem;letter-spacing:.09em}
+.i13-install-action{position:relative;overflow:hidden;background:linear-gradient(100deg,#087f88 0%,#00b9c7 48%,#087f88 100%);background-size:200% 100%;color:#071f23;box-shadow:0 5px 14px rgba(0,145,155,.2);transition:background-position .45s ease,transform .2s ease}
+.i13-install-action:before{position:absolute;inset:0;transform:translateX(-120%);background:linear-gradient(105deg,transparent 28%,rgba(255,255,255,.48) 48%,transparent 68%);content:"";animation:prospec-install-sheen 4.8s ease-in-out infinite;pointer-events:none}
+.i13-install-action:hover{background-position:100% 0;transform:translateY(-1px)}
+.i13-install-action span{position:relative;z-index:1}
+.i13-install-collapse{background:#e3f7f7;color:#075b63}
+.i13-install-close{background:#edf1f2;color:#26383d}
+.i13-install-action:focus-visible,.i13-install-close:focus-visible,.i13-install-collapse:focus-visible{outline:3px solid #00aeba;outline-offset:3px}
+@keyframes prospec-install-sheen{0%,62%{transform:translateX(-120%)}82%,100%{transform:translateX(120%)}}
+@media(prefers-reduced-motion:reduce){.i13-install-action{transition:none}.i13-install-action:before{animation:none;display:none}.i13-install-action:hover{transform:none}}
+
+/* Prospec installation guidance keeps the same charcoal/teal identity as the
+   branded invitation card while leaving browser-owned install confirmation intact. */
+.plugInstallModal:before{background:linear-gradient(90deg,#20272d 0 28%,#00b9c7 28% 100%)}
+.plugInstallMark{background:#20272d;border-color:#00b9c7}
+.plugInstallKicker,.plugInstallModal h2 em{color:#087e87}
+.plugInstallPrimary{background:#00b9c7;color:#10272a;box-shadow:0 8px 20px rgba(0,145,155,.2)}
+.plugInstallPrimary:hover{background:#009aa5}
+.plugInstallClose:focus-visible{outline:3px solid #00b9c7;outline-offset:3px}
+
+
+/* Android install fallback exposes a deliberate Chrome handoff and a quieter secondary action. */
+.plugInstallActions{display:grid;gap:8px}
+.plugInstallActions .plugInstallPrimary{width:100%}
+.plugInstallSecondary{justify-self:center;min-height:38px;padding:7px 12px;border:1px solid #cbd5d8;border-radius:9px;background:#fff;color:#34464a;font:inherit;font-size:.78rem;font-weight:750;cursor:pointer}
+.plugInstallSecondary:focus-visible{outline:3px solid #00b9c7;outline-offset:3px}
+
+
+/* Customer account action: a restrained, clean arrow aligned to the copy. */
+.sd-care-empty-action .sd-care-action-arrow{
+  display:grid!important;
+  place-items:center!important;
+  width:24px!important;
+  height:28px!important;
+  min-width:24px!important;
+  flex:0 0 24px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:#00d4df!important;
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:1.65rem!important;
+  font-weight:500!important;
+  line-height:1!important;
+  opacity:1!important;
+  visibility:visible!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  animation:none!important;
+}
+.sd-care-empty-action .sd-care-action-arrow::after{content:none!important;display:none!important}
+
+
+/* Use the approved Prospec Group artwork in both existing install-brand marks. */
+.i13-install-mark{padding:0;background:transparent;box-shadow:none;overflow:hidden}
+.i13-install-mark-image{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.plugInstallMark{display:grid;place-items:center;overflow:hidden;padding:0}
+.plugInstallMarkImage{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
