@@ -1,38 +1,21 @@
 {
   "id": "/",
-  "name": "Prospec Group | Pitbulls of Branding",
-  "short_name": "Prospec",
-  "description": "Marketing, procurement, NFC digital identity and printing from Prospec Group, Botswana.",
-  "categories": [
-    "business",
-    "productivity"
-  ],
+  "name": "Kavon Group | Events & Experiences",
+  "short_name": "Kavon",
+  "description": "Event planning, production, hospitality and execution from Kavon Group, Botswana.",
+  "categories": ["business", "events", "lifestyle"],
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "launch_handler": {
-    "client_mode": "navigate-existing"
-  },
-  "background_color": "#20272D",
-  "theme_color": "#00B9C7",
+  "launch_handler": { "client_mode": "navigate-existing" },
+  "background_color": "#f4f1e9",
+  "theme_color": "#172820",
   "icons": [
-    {
-      "src": "/prospec-icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/prospec-icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/prospec-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
+    { "src": "/kavon-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Explore services", "short_name": "Services", "description": "Explore Kavon event and experience services", "url": "/#services", "icons": [{ "src": "/kavon-mark.svg", "sizes": "any", "type": "image/svg+xml" }] },
+    { "name": "My account", "short_name": "Account", "description": "Review your Kavon enquiries", "url": "/?view=account", "icons": [{ "src": "/kavon-mark.svg", "sizes": "any", "type": "image/svg+xml" }] },
+    { "name": "Owner Briefcase", "short_name": "Briefcase", "description": "Open the private Kavon workspace", "url": "/#admin", "icons": [{ "src": "/kavon-mark.svg", "sizes": "any", "type": "image/svg+xml" }] }
   ]
 }
