@@ -41,7 +41,7 @@ if (!pwaRegister.includes("setCanShowManualInstall(!env.standalone && !embedded 
 if (!pwaRegister.includes("installPromptRef.current = prompt;") || !pwaRegister.includes("setCanInstall(true)") || pwaRegister.indexOf("installPromptRef.current = prompt;") > pwaRegister.indexOf("setCanInstall(true)")) failures.push("PWA install: Chrome card must only become visible after the native event is retained");
 if (!installCss.includes(".i13-install-card.is-collapsed")) failures.push("PWA install: collapsed compact presentation styles missing");
 if (!page.includes('const STORAGE_KEY = "kavon:service-preview:v1"')) failures.push("application storage namespace not isolated for Kavon");
-if (!page.includes("prospecCatalogue") || !page.includes("Quote on request")) failures.push("Kavon catalogue and unpriced enquiry labels missing");
+if (!page.includes("kavonCatalogue") || !page.includes("Quote on request")) failures.push("Kavon catalogue and unpriced enquiry labels missing");
 if (!page.includes('fetch("/api/admin/session"')) failures.push("owner login is not server validated");
 function walk(dir) {
   for (const entry of fs.readdirSync(dir,{withFileTypes:true})) {
