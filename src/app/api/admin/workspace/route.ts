@@ -1,21 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
-import { hasProspecAdminSession } from "@/lib/admin-session";
-import { hasProspecGrowthSession } from "@/lib/growth-session";
-import { getProspecAdminDb } from "@/lib/firebase/admin";
+import { hasKavonAdminSession } from "@/lib/admin-session";
+import { hasKavonGrowthSession } from "@/lib/growth-session";
+import { getKavonAdminDb } from "@/lib/firebase/admin";
 
 export const runtime = "nodejs";
 
 
 export async function GET(request: NextRequest) {
-  const owner = await hasProspecAdminSession(request);
-  const growth = !owner && await hasProspecGrowthSession(request);
+  const owner = await hasKavonAdminSession(request);
+  const growth = !owner && await hasKavonGrowthSession(request);
   if (!owner && !growth) return NextResponse.json({ error: "Authorised workspace session required." }, { status: 401 });
   try {
-    const adminDb = getProspecAdminDb();
-    const storefrontRef = adminDb.collection("prospecPublic").doc("storefront");
+    const adminDb = getKavonAdminDb();
+    const storefrontRef = adminDb.collection("kavonPublic").doc("storefront");
     const [storefront, enquiries] = await Promise.all([
       storefrontRef.get(),
-      adminDb.collection("prospecEnquiries").orderBy("createdAt", "desc").limit(500).get(),
+      adminDb.collection("kavonEnquiries").orderBy("createdAt", "desc").limit(500).get(),
     ]);
     return NextResponse.json({
       storefront: storefront.exists ? (growth ? Object.fromEntries(Object.entries(storefront.data() || {}).filter(([key]) => key !== "specials")) : storefront.data()) : null,
@@ -43,21 +43,21 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
-  const owner = await hasProspecAdminSession(request);
-  const growth = !owner && await hasProspecGrowthSession(request);
+  const owner = await hasKavonAdminSession(request);
+  const growth = !owner && await hasKavonGrowthSession(request);
   if (!owner && !growth) return NextResponse.json({ error: "Authorised workspace session required." }, { status: 401 });
   try {
-    const adminDb = getProspecAdminDb();
+    const adminDb = getKavonAdminDb();
     const body = await request.json() as Record<string, unknown>;
     if (body.action === "storefront" && body.storefront && typeof body.storefront === "object") {
       if (growth && typeof body.division !== "string") return NextResponse.json({ error: "Select a working division before publishing." }, { status: 400 });
       const value = body.storefront as Record<string, unknown>;
       const services = Array.isArray(value.services) ? value.services.slice(0, 200) : [];
-      const existingSnapshot = await adminDb.collection("prospecPublic").doc("storefront").get();
+      const existingSnapshot = await adminDb.collection("kavonPublic").doc("storefront").get();
       const existingData = existingSnapshot.data() || {};
       const existingServices = Array.isArray(existingData.services) ? existingData.services as Record<string, unknown>[] : [];
       const division = typeof body.division === "string" ? body.division : "";
-      const allowedDivisions = ["Prospec AG", "Prospec Supplies", "Prospec NFC", "Prospec AG Printing"];
+      const allowedDivisions = ["Kavon AG", "Kavon Supplies", "Kavon NFC", "Kavon AG Printing"];
       if (growth && !allowedDivisions.includes(division)) return NextResponse.json({ error: "That division is not available to Growth Desk." }, { status: 403 });
       if (growth) {
         const existingSpecials = Array.isArray(existingData.specials) ? existingData.specials as Record<string, unknown>[] : [];
@@ -113,14 +113,14 @@ export async function PUT(request: NextRequest) {
         rewardImage: typeof value.rewardImage === "string" && /^https:\/\//i.test(value.rewardImage) ? value.rewardImage.slice(0, 2000) : "",
         discountAmount: typeof value.discountAmount === "number" && Number.isFinite(value.discountAmount) && value.discountAmount >= 0 && value.discountAmount <= 5000 ? value.discountAmount : 0,
         receiptProfile: growth ? (existingData.receiptProfile || null) : value.receiptProfile && typeof value.receiptProfile === "object" ? {
-          legalName: typeof (value.receiptProfile as Record<string, unknown>).legalName === "string" ? String((value.receiptProfile as Record<string, unknown>).legalName).slice(0, 120) : "Prospec Group",
+          legalName: typeof (value.receiptProfile as Record<string, unknown>).legalName === "string" ? String((value.receiptProfile as Record<string, unknown>).legalName).slice(0, 120) : "Kavon Group",
           registration: typeof (value.receiptProfile as Record<string, unknown>).registration === "string" ? String((value.receiptProfile as Record<string, unknown>).registration).slice(0, 80) : "",
           address: typeof (value.receiptProfile as Record<string, unknown>).address === "string" ? String((value.receiptProfile as Record<string, unknown>).address).slice(0, 300) : "",
           footer: typeof (value.receiptProfile as Record<string, unknown>).footer === "string" ? String((value.receiptProfile as Record<string, unknown>).footer).slice(0, 500) : "Thank you for your business.",
         } : null,
         updatedAt: new Date().toISOString(),
       };
-      const storefrontRef = adminDb.collection("prospecPublic").doc("storefront");
+      const storefrontRef = adminDb.collection("kavonPublic").doc("storefront");
       await storefrontRef.set(savedStorefront, { merge: true });
       // Read the document back from Firestore. The owner UI only confirms a
       // publish after the persisted record (including media URLs) is verified.
@@ -174,7 +174,7 @@ export async function PUT(request: NextRequest) {
           return NextResponse.json({ error: "Payment history contains an invalid or duplicated entry, or exceeds the recorded payment total." }, { status: 400 });
         }
       }
-      await adminDb.collection("prospecEnquiries").doc(body.id).update({ ...safe, updatedAt: new Date().toISOString() });
+      await adminDb.collection("kavonEnquiries").doc(body.id).update({ ...safe, updatedAt: new Date().toISOString() });
       return NextResponse.json({ ok: true });
     }
     return NextResponse.json({ error: "Unsupported owner action." }, { status: 400 });
