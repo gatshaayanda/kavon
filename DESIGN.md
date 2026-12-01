@@ -20,7 +20,7 @@ Do not use the previous source-business identity, divisions, slogans or unrelate
 ## Colour and surfaces
 - Primary direction: deep forest green (current application theme `#172820`) with warm cream / paper surfaces (current manifest background `#f4f1e9`).
 - Use restrained dark ink, neutral borders and muted supporting text. Semantic status colours must remain legible and paired with words or icons.
-- Avoid Prospec teal/cyan, unrelated inherited brand palettes and low-contrast combinations.
+- Avoid unrelated inherited teal/cyan, unrelated inherited brand palettes and low-contrast combinations.
 - Treat these tokens as the current implemented direction; do not introduce a new palette casually.
 
 ## Imagery and composition
