@@ -20,28 +20,14 @@ export async function GET(request: NextRequest) {
     // live in their own collection and are deliberately left untouched.
     if (owner && storefront.data()?.catalogueSeedVersion !== KAVON_CATALOGUE_SEED_VERSION) {
       const previous = storefront.data() || {};
-      const seededStorefront = {
+      // Refresh only the catalogue seed. Preserve owner-managed Store settings,
+      // published Specials, announcements, rewards and receipt details.
+      await storefrontRef.set({
+        ...previous,
         catalogueSeedVersion: KAVON_CATALOGUE_SEED_VERSION,
         services: kavonCatalogue,
-        specials: [],
-        availability: previous.availability === "limited" || previous.availability === "unavailable" ? previous.availability : "available",
-        announcement: "",
-        announcementActive: false,
-        announcementImage: "",
-        rewardActive: false,
-        rewardTitle: "",
-        rewardDescription: "",
-        rewardImage: "",
-        discountAmount: 0,
-        receiptProfile: {
-          legalName: "Kavon Group",
-          registration: "",
-          address: "",
-          footer: "Thank you for choosing Kavon Group.",
-        },
         updatedAt: new Date().toISOString(),
-      };
-      await storefrontRef.set(seededStorefront);
+      });
       storefront = await storefrontRef.get();
     }
     const enquiries = await adminDb.collection("kavonEnquiries").orderBy("createdAt", "desc").limit(500).get();
