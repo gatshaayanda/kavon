@@ -253,7 +253,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
   const installCard = installState === "native" && installHelpOpen && isIosSafari() ? (
     <div style={installShellStyle} role="presentation">
       <section className="plugInstallModal" role="dialog" aria-modal="false" aria-labelledby="plug-install-title" aria-describedby="plug-install-message">
-        <div className="plugInstallTop"><span className="plugInstallMark"><img className="plugInstallMarkImage" src="/kavon-mark.svg" alt="" /></span><span className="plugInstallTag">KAVON GROUP · EVENTS & EXPERIENCES</span><button type="button" className="plugInstallClose" aria-label="Close install guidance" onClick={dismissInstall}>×</button></div>
+        <div className="plugInstallTop"><span className="plugInstallMark"><img className="plugInstallMarkImage" src="/kavonlogo.png" alt="" /></span><span className="plugInstallTag">KAVON GROUP · EVENTS & EXPERIENCES</span><button type="button" className="plugInstallClose" aria-label="Close install guidance" onClick={dismissInstall}>×</button></div>
         <div className="plugInstallKicker">IPHONE &amp; IPAD</div>
         <h2 id="plug-install-title">Add to Home Screen.</h2>
         <p id="plug-install-message">In Safari, tap <b>Share</b>, choose <b>Add to Home Screen</b>, then tap <b>Add</b>. Open the new Home Screen icon to launch the installed app.</p>
@@ -278,7 +278,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
     {!environment().standalone && installState !== "embedded" && (canInstall || canShowManualInstall) && !installCardDismissed && !(installState === "native" && installHelpOpen) && (
       <aside className={`i13-install-card${installCardCollapsed ? " is-collapsed" : ""}`} aria-label="Install Kavon Group">
         <div className="i13-install-brand">
-          <span className="i13-install-mark" aria-hidden="true"><img className="i13-install-mark-image" src="/kavon-mark.svg" alt="" /></span>
+          <span className="i13-install-mark" aria-hidden="true"><img className="i13-install-mark-image" src="/kavonlogo.png" alt="" /></span>
           <span><strong>KAVON GROUP</strong><small>EVENTS &amp; EXPERIENCES</small></span>
         </div>
         <button className="i13-install-close" type="button" aria-label="Dismiss install prompt" onClick={dismissInstall}>×</button>
