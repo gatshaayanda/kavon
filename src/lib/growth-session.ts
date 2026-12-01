@@ -34,3 +34,6 @@ export async function hasProspecGrowthSession(request?: Request) {
   const b = Buffer.from(expected);
   return a.length === b.length && timingSafeEqual(a, b);
 }
+
+// Kavon API compatibility export; preserve the existing Growth Desk session contract.
+export const hasKavonGrowthSession = hasProspecGrowthSession;
