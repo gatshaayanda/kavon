@@ -17,6 +17,8 @@ const packageLock = JSON.parse(read("package-lock.json"));
 const firestoreIndexes = JSON.parse(read("firestore.indexes.json"));
 const workflow = read(".github/workflows/verify.yml");
 const projectGuidance = read("AGENTS.md") + read("DESIGN.md");
+const catalogueSeed = read("src/lib/prospec-catalogue.ts");
+const workspaceApi = read("src/app/api/admin/workspace/route.ts");
 
 if (packageJson.name !== "kavon-group") failures.push("package: project name is not Kavon");
 if (packageLock.name !== "kavon-group" || packageLock.packages?.[""]?.name !== "kavon-group") failures.push("lockfile: package identity does not match Kavon");
@@ -56,6 +58,10 @@ if (!pwaRegister.includes("installPromptRef.current = prompt;") || !pwaRegister.
 if (!installCss.includes(".i13-install-card.is-collapsed")) failures.push("PWA install: collapsed compact presentation styles missing");
 if (!page.includes('const STORAGE_KEY = "kavon:service-preview:v1"')) failures.push("application storage namespace not isolated for Kavon");
 if (!page.includes("kavonCatalogue") || !page.includes("Quote on request")) failures.push("Kavon catalogue and unpriced enquiry labels missing");
+if (!catalogueSeed.includes('KAVON_CATALOGUE_SEED_VERSION = "kavon-events-v1"')) failures.push("catalogue seed: versioned Kavon event catalogue missing");
+if ((catalogueSeed.match(/active:true,custom:true/g) || []).length < 15) failures.push("catalogue seed: expected a populated enquiry-led service collection");
+if (!workspaceApi.includes("owner && storefront.data()?.catalogueSeedVersion !== KAVON_CATALOGUE_SEED_VERSION")) failures.push("catalogue seed: owner-only one-time Firestore migration missing");
+if (!workspaceApi.includes("await storefrontRef.set(seededStorefront)")) failures.push("catalogue seed: Firestore migration does not replace inherited storefront data");
 if (!page.includes('fetch("/api/admin/session"')) failures.push("owner login is not server validated");
 function walk(dir) {
   for (const entry of fs.readdirSync(dir,{withFileTypes:true})) {
