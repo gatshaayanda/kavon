@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Megaphone, PackageSearch, ContactRound, Printer } from "lucide-react";
-import { kavonCatalogue, kavonCategories } from "@/lib/prospec-catalogue";
+import { kavonCatalogue, kavonCategories } from "@/lib/kavon-catalogue";
 import ServiceGuide from "@/app/ServiceGuide";
 import ServiceMediaPicker from "@/app/ServiceMediaPicker";
 import AnnouncementImagePicker from "@/app/AnnouncementImagePicker";
