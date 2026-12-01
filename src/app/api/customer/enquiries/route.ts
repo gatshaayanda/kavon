@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getProspecAdminAuth, getProspecAdminDb } from "@/lib/firebase/admin";
+import { getKavonAdminAuth, getKavonAdminDb } from "@/lib/firebase/admin";
 import { FieldValue } from "firebase-admin/firestore";
 
 export const runtime = "nodejs";
@@ -7,18 +7,18 @@ export const runtime = "nodejs";
 async function customerUid(request: NextRequest) {
   const authorization = request.headers.get("authorization") || "";
   if (!authorization.startsWith("Bearer ")) throw new Error("AUTH_REQUIRED");
-  const decoded = await getProspecAdminAuth().verifyIdToken(authorization.slice(7));
-  if (decoded.prospecAdmin === true) throw new Error("CUSTOMER_SESSION_REQUIRED");
+  const decoded = await getKavonAdminAuth().verifyIdToken(authorization.slice(7));
+  if (decoded.kavonAdmin === true) throw new Error("CUSTOMER_SESSION_REQUIRED");
   return decoded.uid;
 }
 
 export async function GET(request: NextRequest) {
   try {
     const uid = await customerUid(request);
-    const adminDb = getProspecAdminDb();
+    const adminDb = getKavonAdminDb();
     const [profile, enquiries] = await Promise.all([
-      adminDb.collection("prospecCustomers").doc(uid).get(),
-      adminDb.collection("prospecEnquiries").where("customerId", "==", uid).orderBy("createdAt", "desc").get(),
+      adminDb.collection("kavonCustomers").doc(uid).get(),
+      adminDb.collection("kavonEnquiries").where("customerId", "==", uid).orderBy("createdAt", "desc").get(),
     ]);
     return NextResponse.json({
       profile: profile.exists ? profile.data() : null,
@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const uid = await customerUid(request);
-    const adminDb = getProspecAdminDb();
+    const adminDb = getKavonAdminDb();
     const body = await request.json() as Record<string, unknown>;
     const action = body.action;
     if (action === "profile") {
@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
         updatedAt: new Date().toISOString(),
       };
       if (!profile.name || !profile.email) return NextResponse.json({ error: "Name and email are required." }, { status: 400 });
-      const ref = adminDb.collection("prospecCustomers").doc(uid);
+      const ref = adminDb.collection("kavonCustomers").doc(uid);
       await ref.set({ ...profile, createdAt: FieldValue.serverTimestamp() }, { merge: true });
       return NextResponse.json({ ok: true, profile });
     }
@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
       const email = typeof body.email === "string" ? body.email.trim().toLowerCase().slice(0, 254) : "";
       if (!customerName || !email) return NextResponse.json({ error: "Your name and email are required." }, { status: 400 });
       const id = typeof body.id === "string" && /^[a-zA-Z0-9_-]{6,100}$/.test(body.id) ? body.id : undefined;
-      const ref = id ? adminDb.collection("prospecEnquiries").doc(id) : adminDb.collection("prospecEnquiries").doc();
+      const ref = id ? adminDb.collection("kavonEnquiries").doc(id) : adminDb.collection("kavonEnquiries").doc();
       const createdAt = new Date().toISOString();
       const price = items.reduce((sum, item) => sum + Number(item.price), 0);
       const enquiry = {
@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
       const enquiryId = typeof body.enquiryId === "string" ? body.enquiryId : "";
       const text = typeof body.text === "string" ? body.text.trim().slice(0, 2000) : "";
       if (!enquiryId || !text) return NextResponse.json({ error: "A request and message are required." }, { status: 400 });
-      const ref = adminDb.collection("prospecEnquiries").doc(enquiryId);
+      const ref = adminDb.collection("kavonEnquiries").doc(enquiryId);
       const snap = await ref.get();
       if (!snap.exists || snap.data()?.customerId !== uid) return NextResponse.json({ error: "Request not found." }, { status: 404 });
       const message = { id: "MSG-" + Date.now().toString(36), from: "customer", text, createdAt: new Date().toISOString() };
