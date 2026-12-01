@@ -13,7 +13,7 @@ check(css.includes(".kavon-availability:before"), "Kavon Store availability indi
 check(css.includes(".kavon-availability.is-available:before"), "available state needs a distinct status indicator");
 check(css.includes(".kavon-availability.is-limited:before"), "limited state needs a distinct status indicator");
 check(css.includes(".kavon-availability.is-unavailable:before"), "unavailable state needs a distinct status indicator");
-check(css.includes("var(--availability-color)") && css.includes(".sd-account-compact .sd-availability"), "Kavon Account must use its live availability colour");
+check(css.includes("var(--availability-color)") && css.includes(".sd-availability{"), "Kavon Account must use its live availability colour");
 if (failures.length) {
   console.error("Kavon availability verification failed:");
   failures.forEach(item => console.error(" - " + item));
