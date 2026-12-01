@@ -529,7 +529,7 @@ export default function Home() {
         method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "enquiry", id, patch }),
       });
-      if (!response.ok) throw new Error("A request update could not sync to the Prospec database.");
+      if (!response.ok) throw new Error("A request update could not sync to the Kavon database.");
       return [id, JSON.stringify(order)] as const;
     })).then(saved => {
       saved.forEach(([id, signature]) => { syncedOwnerOrdersRef.current[id] = signature; });
@@ -538,7 +538,7 @@ export default function Home() {
       setCloudSyncStatus("error");
       if (!ownerSaveErrorShownRef.current) {
         ownerSaveErrorShownRef.current = true;
-        setNotice("A request update could not sync to the Prospec database. Keep the Briefcase open and retry.");
+        setNotice("A request update could not sync to the Kavon database. Keep the Briefcase open and retry.");
       }
     });
   }, [ownerCloudReady, adminUnlocked, view, data.orders]);
@@ -855,8 +855,8 @@ export default function Home() {
       }, () => { if (active) setCloudSyncStatus("error"); });
       }).catch(() => { if (active) setCloudSyncStatus(navigator.onLine ? "error" : "offline"); });
     };
-    const waitForGoogleRedirect = window.sessionStorage.getItem("prospec-google-redirect-pending") === "1";
-    if (waitForGoogleRedirect) window.addEventListener("prospec-google-redirect-settled", startCustomerSession, { once: true });
+    const waitForGoogleRedirect = window.sessionStorage.getItem("kavon-google-redirect-pending") === "1";
+    if (waitForGoogleRedirect) window.addEventListener("kavon-google-redirect-settled", startCustomerSession, { once: true });
     else startCustomerSession();
     const offline = () => setCloudSyncStatus("offline");
     const online = () => setCloudSyncStatus("connecting");
@@ -868,7 +868,7 @@ export default function Home() {
       stopStorefront?.();
       window.removeEventListener("offline", offline);
       window.removeEventListener("online", online);
-      window.removeEventListener("prospec-google-redirect-settled", startCustomerSession);
+      window.removeEventListener("kavon-google-redirect-settled", startCustomerSession);
     };
   }, []);
 
@@ -1631,7 +1631,7 @@ export default function Home() {
   const setupReady = setupCompletedCount === setupChecklist.length;
   const noticeIsError = /^(choose|add |enter |the browser|local preview storage|could not save)|could not|did not|rejected|mismatch|failed|denied|invalid|cannot|not confirmed|not available|wait for|enter a valid|choose at least|choose today|choose a future|add your|complete your|unsupported|not accepted|not connected|not be confirmed/i.test(notice);
 return <main className="servicePreview serviceDemo" style={{ "--studio-accent": themeColor, "--studio-accent-secondary": secondaryColor, "--studio-accent-highlight": highlightColor, "--studio-accent-ink": accentInk(themeColor), "--studio-accent-text": accentText(themeColor) } as React.CSSProperties}>
-    {!identityReady || !ready || !businessNameReady ? <section className="sd-identity-loading" aria-live="polite">Getting Prospec ready for you…</section> : !identityComplete ? <section className="sd-identity-onboarding">
+    {!identityReady || !ready || !businessNameReady ? <section className="sd-identity-loading" aria-live="polite">Getting Kavon ready for you…</section> : !identityComplete ? <section className="sd-identity-onboarding">
       <div className="sd-identity-onboarding-top"><span>PROSPEC / BUSINESS OS</span><span>{identityEditing ? "BUSINESS IDENTITY" : "SETUP · STORE · ACCOUNT · BRIEFCASE"}</span></div>
       {!setupPathChosen && !identityEditing ? <section className="sd-identity-entry" aria-labelledby="sd-identity-entry-title">
         <span className="sd-kicker">YOUR BUSINESS · ONE CONNECTED SYSTEM</span>
@@ -1767,7 +1767,7 @@ return <main className="servicePreview serviceDemo" style={{ "--studio-accent": 
 <label className="sd-enquiry-notifications"><input type="checkbox" checked={notificationOptIn} onChange={event=>setNotificationOptIn(event.target.checked)}/> Keep me informed about updates to this enquiry <span>In-app updates appear in your Account. Push and email notifications are not enabled yet.</span></label>
 <div className="sd-request-review"><strong>Review your request</strong><p>{selectedServices.map(service=>service.name).join(" + ")}</p>{selectedPricing.map(item=><p key={item.service.id}>{item.service.name}: {item.special?<><del>{money(item.regularPrice)}</del> <b>{money(item.price)}</b> · Special saved at submission</>:item.price>0?money(item.price):"Quote on request"}</p>)}<p>Requested date: {dueDate || "Not selected"}</p><p>{customerName || "Your name"} · {whatsapp || "Your WhatsApp"} · Google account email attached at submission</p><small>Fixed catalogue prices are estimates until Prospec reviews your request. Custom items require a quote. No payment is taken here.</small></div>
 <div className="sd-request-step-actions"><button type="button" className="sd-button sd-outline" onClick={()=>setRequestStep(2)}>← Back to project</button><button className="sd-button sd-primary sd-submit" type="submit">Send request <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" style={{ display: "block", flex: "0 0 20px", overflow: "visible" }} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12h15"/><path d="m13 5 7 7-7 7"/></svg></button></div>
-<p className="sd-privacy-note">Saved to your Prospec account · no payment taken</p>
+<p className="sd-privacy-note">Saved to your Kavon account · no payment taken</p>
 </div>
 </form></section>)}>{data.rewardActive && <section className="sd-racing-promo sd-wrap" id="racing-rewards">
         <div className="sd-racing-promo-copy"><span className="sd-kicker">PLAY / EARN A LITTLE EXTRA</span><h2>Race for a little extra.</h2><p>{data.rewardDescription || "Drive for eight seconds and keep it clean to unlock a discount for your next request."}</p></div>
