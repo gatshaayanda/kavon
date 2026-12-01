@@ -1,0 +1,92 @@
+/* Kavon public storefront — editorial atmosphere, warm neutrals and botanical depth. */
+:root{--kavon-ink:#172820;--kavon-forest:#243b30;--kavon-sage:#aab6a0;--kavon-paper:#f4f1e9;--kavon-cream:#e9e3d6;--kavon-muted:#68736a;--kavon-line:rgba(23,40,32,.16);--kavon-serif:Georgia,"Times New Roman",serif;--kavon-sans:Arial,Helvetica,sans-serif}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+.servicePreview{background:var(--kavon-paper)!important;color:var(--kavon-ink)!important;font-family:var(--kavon-sans)}
+.sd-topline{background:#172820!important;color:#f4f1e9!important;border:0!important}
+.sd-topline .sd-wrap{min-height:32px}
+.sd-connect,.sd-connect.is-offline{color:#e9e3d6!important;font-size:11px!important;letter-spacing:.04em}
+.sd-connect i{background:#aab6a0!important;box-shadow:0 0 0 3px rgba(170,182,160,.15)!important}
+.sd-connect-popover{background:#243b30!important;color:#f4f1e9!important;border-color:rgba(255,255,255,.15)!important}
+.sd-header{background:rgba(244,241,233,.96)!important;border-bottom:1px solid var(--kavon-line)!important;backdrop-filter:blur(16px)}
+.sd-nav{min-height:76px!important}
+.kavon-wordmark{display:inline-flex;align-items:center;gap:11px;color:var(--kavon-ink);font-weight:800;letter-spacing:.19em;font-size:15px;line-height:1}
+.kavon-wordmark>i{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--kavon-ink);border-radius:50%;font-family:var(--kavon-serif);font-size:24px;font-style:normal;font-weight:400;letter-spacing:0}
+.kavon-wordmark>span{display:flex;flex-direction:column;gap:5px}
+.kavon-wordmark small{font-size:8px;letter-spacing:.38em;font-weight:500}
+.prospec-primary-nav button{color:var(--kavon-ink)!important;background:transparent!important;border:1px solid var(--kavon-line)!important;border-radius:50%!important;width:44px!important;height:44px!important}
+.prospec-primary-nav button.is-active{background:var(--kavon-ink)!important;color:var(--kavon-paper)!important}
+.kavon-storefront{width:min(1240px,calc(100% - 48px));margin:0 auto;padding:42px 0 100px}
+.kavon-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.03fr);min-height:620px;background:#e9e3d6;overflow:hidden}
+.kavon-hero-copy{padding:clamp(34px,6vw,82px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.kavon-eyebrow{display:block;color:#68736a;font-size:10px;letter-spacing:.19em;font-weight:700;text-transform:uppercase}
+.kavon-hero h1{font-family:var(--kavon-serif);font-size:clamp(54px,6.2vw,88px);line-height:.98;letter-spacing:-.055em;font-weight:400;margin:34px 0 24px;color:var(--kavon-ink)}
+.kavon-hero h1 em,.kavon-store-intro h2 em,.kavon-contact h2 em{font-weight:400;color:#788b72}
+.kavon-hero-copy>p{max-width:430px;font-size:15px;line-height:1.8;color:#4f5b51;margin:0}
+.kavon-hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.kavon-hero-actions a,.kavon-hero-actions button,.kavon-contact button{display:inline-flex;align-items:center;justify-content:center;gap:24px;min-height:48px;padding:0 20px;border:1px solid var(--kavon-ink);background:var(--kavon-ink);color:#f4f1e9;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:.04em;cursor:pointer}
+.kavon-hero-actions a{background:transparent;color:var(--kavon-ink)}
+.kavon-hero-actions span,.kavon-contact button span{font-size:16px}
+.kavon-hero-foot{display:flex;flex-wrap:wrap;gap:14px 28px;margin-top:58px;padding-top:15px;border-top:1px solid var(--kavon-line);width:100%;font-size:9px;letter-spacing:.13em;color:#68736a}
+.kavon-hero-visual{position:relative;min-height:620px;background:#30483b;overflow:hidden}
+.kavon-hero-image{position:absolute;background-size:cover;background-position:center}
+.kavon-hero-image-main{inset:0;background-image:linear-gradient(180deg,rgba(15,30,22,.02),rgba(15,30,22,.32)),url("https://images.unsplash.com/photo-1507504031003-b417219a0tte?auto=format&fit=crop&w=1400&q=88");}
+.kavon-hero-image-detail{width:42%;height:36%;right:7%;bottom:8%;border:8px solid #e9e3d6;background-image:url("https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=700&q=85");box-shadow:0 18px 55px rgba(0,0,0,.22)}
+.kavon-hero-image span{position:absolute;left:18px;bottom:16px;color:white;font-size:9px;letter-spacing:.18em;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.kavon-hero-stamp{position:absolute;top:8%;right:8%;width:112px;height:112px;border-radius:50%;background:#d5a47b;color:#172820;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(9deg);box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.kavon-hero-stamp strong{font-family:var(--kavon-serif);font-size:38px;font-weight:400;line-height:1}
+.kavon-hero-stamp span{font-size:7px;line-height:1.5;letter-spacing:.12em;text-align:center;margin-top:5px}
+.kavon-store-intro{display:grid;grid-template-columns:1.2fr .8fr;align-items:end;gap:30px;padding:88px 0 38px}
+.kavon-store-intro h2{font-family:var(--kavon-serif);font-size:clamp(34px,4vw,54px);font-weight:400;letter-spacing:-.04em;line-height:1.04;margin:15px 0 0}
+.kavon-store-intro>p{max-width:430px;margin:0 0 5px;color:#59645a;font-size:14px;line-height:1.8}
+.kavon-store-tools{padding:24px 0 20px;border-top:1px solid var(--kavon-line);border-bottom:1px solid var(--kavon-line)}
+.kavon-store-tools-line{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.kavon-catalogue-count{font-size:11px;color:var(--kavon-muted)}
+.kavon-store-search{display:flex;align-items:center;gap:12px;background:#fffdf8;border:1px solid var(--kavon-line);height:48px;padding:0 15px;max-width:520px}
+.kavon-store-search>span{font-size:22px;color:#68736a}
+.kavon-store-search input{border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;width:100%;height:100%;color:var(--kavon-ink)!important;font-size:14px!important}
+.kavon-store-search button{border:0;background:transparent;color:var(--kavon-ink);font-size:20px}
+.kavon-category-filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.kavon-category-filters button{border:1px solid var(--kavon-line);background:transparent;color:#536055;padding:9px 13px;border-radius:99px;font-size:10px;font-weight:700;cursor:pointer}
+.kavon-category-filters button[aria-pressed=true]{background:var(--kavon-ink);border-color:var(--kavon-ink);color:#f4f1e9}
+.kavon-store-status{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;padding:25px 0}
+.kavon-store-status-copy>p{font-size:13px;color:#59645a;margin:8px 0 0;line-height:1.6}
+.kavon-availability{white-space:nowrap;font-size:10px;letter-spacing:.06em;padding:8px 11px;border:1px solid var(--kavon-line);color:var(--kavon-ink)}
+.kavon-availability:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#788b72;margin:0 8px 1px 0}
+.kavon-availability.is-unavailable:before{background:#a45e50}
+.kavon-announcement{display:flex;gap:14px;align-items:center;margin-top:15px;padding:12px 14px;background:#e9e3d6;max-width:620px}
+.kavon-announcement>span{font-size:9px;letter-spacing:.12em;font-weight:700;white-space:nowrap}
+.kavon-announcement p{margin:0;font-size:12px;line-height:1.5}
+.kavon-announcement img{width:58px;height:48px;object-fit:cover}
+.kavon-service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.kavon-service-card{background:#fffdf8;border:1px solid rgba(23,40,32,.1);display:grid;grid-template-columns:40% 1fr;min-height:260px;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease}
+.kavon-service-card:hover{transform:translateY(-3px);box-shadow:0 18px 38px rgba(23,40,32,.08)}
+.kavon-service-media{position:relative;min-height:100%;overflow:hidden;background:#d9dfd3}
+.kavon-service-media img,.kavon-service-media video{width:100%;height:100%;min-height:260px;object-fit:cover;display:block}
+.kavon-service-media-1{background:#d8c8b8}.kavon-service-media-2{background:#c5d0c3}.kavon-service-media-3{background:#d7d1c3}
+.kavon-service-index{position:absolute;left:12px;bottom:12px;background:rgba(23,40,32,.8);color:#fff;padding:7px 9px;font-size:8px;letter-spacing:.13em}
+.kavon-service-info{padding:23px 22px;display:flex;flex-direction:column;align-items:flex-start}
+.kavon-service-category{font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:#788b72;font-weight:700}
+.kavon-service-title{width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-top:12px}
+.kavon-service-title h3{font-family:var(--kavon-serif);font-weight:400;font-size:25px;line-height:1.08;letter-spacing:-.025em;margin:0;color:var(--kavon-ink)}
+.kavon-service-title strong{font-size:10px;color:#68736a;white-space:nowrap;font-weight:600}
+.kavon-service-info>p{font-size:12px;line-height:1.65;color:#68736a;margin:13px 0 20px}
+.kavon-service-cta{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:12px 0 0;border:0;border-top:1px solid var(--kavon-line);background:transparent;color:var(--kavon-ink);font-size:10px;font-weight:700;text-align:left;cursor:pointer}
+.kavon-service-cta span{font-size:16px}
+.kavon-store-empty{grid-column:1/-1;padding:50px;text-align:center;border:1px solid var(--kavon-line)}
+.kavon-store-empty strong{font-family:var(--kavon-serif);font-size:28px;font-weight:400}
+.kavon-store-empty p{color:var(--kavon-muted);font-size:13px}
+.kavon-store-empty button{border:0;background:var(--kavon-ink);color:#fff;padding:12px 18px}
+.kavon-contact{background:var(--kavon-ink);color:var(--kavon-paper);padding:80px 24px}
+.kavon-contact-inner{max-width:1120px;margin:0 auto;position:relative}
+.kavon-contact .kavon-eyebrow{color:#b8c4b0}
+.kavon-contact h2{font-family:var(--kavon-serif);font-size:clamp(52px,8vw,92px);font-weight:400;line-height:.94;letter-spacing:-.05em;margin:22px 0}
+.kavon-contact h2 em{color:#b8c4b0}
+.kavon-contact p{max-width:420px;color:#d0d6cb;font-size:14px;line-height:1.8;margin:0 0 26px}
+.kavon-contact button{background:#d5a47b;border-color:#d5a47b;color:#172820}
+.kavon-contact-meta{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:72px;padding-top:18px;border-top:1px solid rgba(255,255,255,.2);font-size:9px;letter-spacing:.14em;color:#c4cfc0}
+.sd-footer{background:var(--kavon-ink)!important;border-top:1px solid rgba(255,255,255,.12)!important;color:var(--kavon-paper)!important}
+.sd-footer .prospec-footer-signoff{color:#c4cfc0!important;letter-spacing:.13em;font-size:9px}
+.sd-footer .sd-owner-briefcase{border-color:rgba(255,255,255,.35)!important}
+@media(max-width:820px){.kavon-storefront{width:min(100% - 28px,680px);padding-top:20px}.kavon-hero{grid-template-columns:1fr}.kavon-hero-copy{padding:38px 26px 28px}.kavon-hero h1{font-size:clamp(54px,13vw,78px);margin:25px 0 18px}.kavon-hero-visual{min-height:420px}.kavon-store-intro{grid-template-columns:1fr;gap:14px;padding:60px 0 28px}.kavon-service-grid{grid-template-columns:1fr}.kavon-service-card{min-height:235px}.kavon-service-media img,.kavon-service-media video{min-height:235px}.kavon-contact{padding:62px 24px}}
+@media(max-width:520px){.sd-nav{min-height:66px!important}.kavon-wordmark>i{width:34px;height:34px;font-size:21px}.kavon-storefront{width:calc(100% - 22px)}.kavon-hero-copy{padding:34px 21px 23px}.kavon-hero h1{font-size:clamp(48px,13vw,65px)}.kavon-hero-copy>p{font-size:13px}.kavon-hero-actions{width:100%;display:grid;grid-template-columns:1fr}.kavon-hero-actions a,.kavon-hero-actions button{width:100%;justify-content:space-between}.kavon-hero-visual{min-height:340px}.kavon-hero-image-detail{width:48%;height:33%;right:5%;bottom:7%;border-width:5px}.kavon-hero-stamp{width:88px;height:88px}.kavon-hero-stamp strong{font-size:30px}.kavon-hero-foot{margin-top:34px;font-size:8px}.kavon-store-tools-line{align-items:flex-start;gap:12px}.kavon-store-search{max-width:none}.kavon-category-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:7px;scrollbar-width:thin}.kavon-category-filters button{flex:0 0 auto}.kavon-store-status{display:block}.kavon-availability{display:inline-flex;margin-top:14px}.kavon-service-card{grid-template-columns:1fr}.kavon-service-media{height:190px;min-height:190px}.kavon-service-media img,.kavon-service-media video{height:190px;min-height:190px}.kavon-service-info{padding:19px}.kavon-service-title h3{font-size:24px}.kavon-contact-meta{margin-top:52px;display:grid;gap:10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.kavon-service-card{transition:none}.kavon-service-card:hover{transform:none}}
