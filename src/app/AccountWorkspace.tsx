@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { GoogleAuthProvider, linkWithPopup, onAuthStateChanged, signInWithCredential } from "firebase/auth";
 import { FirebaseError } from "firebase/app";
 import { arrayUnion, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
-import { getProspecAuth, getProspecDb, ensureCustomerAuth } from "@/lib/firebase/client";
+import { getKavonAuth, getKavonDb, ensureCustomerAuth } from "@/lib/firebase/client";
 import ReceiptDocument, { type ReceiptProfile } from "@/app/ReceiptDocument";
 import { generateReactHelpers } from "@uploadthing/react";
 import type { OurFileRouter } from "@/app/api/uploadthing/core";
@@ -62,7 +62,7 @@ export function SpecialCountdown({ endAt }: { endAt: string }) {
   const expiry = Date.parse(endAt);
   if (now === null || !Number.isFinite(expiry)) return null;
   const remaining = expiry - now;
-  if (remaining <= 0) return <span className="prospec-special-countdown is-ended">Offer ended</span>;
+  if (remaining <= 0) return <span className="kavon-special-countdown is-ended">Offer ended</span>;
   const totalSeconds = Math.ceil(remaining / 1000);
   const days = Math.floor(totalSeconds / 86400);
   const hours = Math.floor((totalSeconds % 86400) / 3600);
@@ -75,7 +75,7 @@ export function SpecialCountdown({ endAt }: { endAt: string }) {
       : minutes > 0
         ? `${minutes}m ${seconds}s`
         : `${seconds}s`;
-  return <span className="prospec-special-countdown">Ends in {label}</span>;
+  return <span className="kavon-special-countdown">Ends in {label}</span>;
 }
 
 export default function AccountWorkspace({ businessName, currency, customerUid, orders, discountClaims, receiptProfile, accentColor, secondaryColor, highlightColor, availability, onRetryOrder, customerName, setCustomerName, email, whatsapp, setWhatsapp, setEmail, online, syncStatus, announcement, announcementActive, specials, onBrowse, onUpdateOrder, children, requestForm, onNewRequest, selectedServices, onRemoveSelected, onContinueRequest }: Props) {
@@ -91,7 +91,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
   const [googleConnected, setGoogleConnected] = useState(false);
   const money = (amount: number) => new Intl.NumberFormat("en", { style: "currency", currency, maximumFractionDigits: 2 }).format(amount);
   useEffect(() => { const timer = window.setInterval(() => setClockNow(Date.now()), 60000); return () => window.clearInterval(timer); }, []);
-  useEffect(() => onAuthStateChanged(getProspecAuth(), user => {
+  useEffect(() => onAuthStateChanged(getKavonAuth(), user => {
     setGoogleConnected(Boolean(user && !user.isAnonymous && user.providerData.some(item => item.providerId === "google.com")));
   }), []);
   const normalizedEmail = email.trim().toLowerCase();
@@ -105,10 +105,10 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
     ...(order.messages || []).filter(message => message.from === "studio").map(message => ({ id: message.id, title: "Message from " + businessName, detail: message.text || (message.attachment ? "A file was shared with your request." : "A new request message is available."), createdAt: message.createdAt, kind: "message" as const }))
   ]).sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()).slice(0, 6), [filteredOrders, businessName]);
   const monogram = businessName.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "B";
-  const syncStateLabel = (state?: WorkspaceOrder["syncState"]) => state === "pending" ? (online ? "Waiting to sync" : "Saved on this device · waiting to sync") : state === "failed" ? "Sync needs attention" : state === "synced" ? "Synced with Prospec" : "";
+  const syncStateLabel = (state?: WorkspaceOrder["syncState"]) => state === "pending" ? (online ? "Waiting to sync" : "Saved on this device · waiting to sync") : state === "failed" ? "Sync needs attention" : state === "synced" ? "Synced with Kavon" : "";
 
   const finishGoogleConnection = useCallback(async (user: import("firebase/auth").User, accountChanged: boolean) => {
-    const profileRef = doc(getProspecDb(), "prospecCustomers", user.uid);
+    const profileRef = doc(getKavonDb(), "kavonCustomers", user.uid);
     const existingSnapshot = await getDoc(profileRef);
     const existing = existingSnapshot.exists() ? existingSnapshot.data() : {};
     const profile = {
@@ -148,7 +148,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
           if (code !== "auth/credential-already-in-use" && code !== "auth/email-already-in-use" && code !== "auth/account-exists-with-different-credential") throw linkError;
           const googleCredential = linkError instanceof FirebaseError ? GoogleAuthProvider.credentialFromError(linkError) : null;
           if (!googleCredential) throw linkError;
-          accountUser = (await signInWithCredential(getProspecAuth(), googleCredential)).user;
+          accountUser = (await signInWithCredential(getKavonAuth(), googleCredential)).user;
         }
       }
 
@@ -161,7 +161,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
         body: JSON.stringify({ guestIdToken: guestIdToken || undefined, googleIdToken }),
       });
       const result = await response.json().catch(() => ({})) as { error?: string; migrated?: number };
-      if (!response.ok) throw new Error(result.error || "Google connected, but Prospec could not restore your previous requests yet. Please try again.");
+      if (!response.ok) throw new Error(result.error || "Google connected, but Kavon could not restore your previous requests yet. Please try again.");
       await finishGoogleConnection(accountUser, true);
     } catch (error) {
       setUploadNotice(error instanceof Error ? error.message : "Google sign-in could not be completed. Your customer session has been kept; check your connection and try again.");
@@ -179,10 +179,10 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
     const messageText = (drafts[order.id] || "").trim();
     if (!messageText && !attachment) { setUploadNotice("Write a message or attach a file before sending."); return; }
     const message: AccountMessage = { id: "MSG-" + Date.now().toString(36), from: "customer", text: messageText, createdAt: new Date().toISOString(), ...(attachment ? { attachment } : {}) };
-    void ensureCustomerAuth().then(() => updateDoc(doc(getProspecDb(), "prospecEnquiries", order.id), { messages: arrayUnion(message), updatedAt: message.createdAt })).catch(() => setUploadNotice("This message could not sync. Reconnect and try again."));
-    onUpdateOrder(order.id, current => ({ ...current, syncState: "pending", messages: [...(current.messages || []), message] }), "Message added to your Prospec request. It will sync when you are online.");
+    void ensureCustomerAuth().then(() => updateDoc(doc(getKavonDb(), "kavonEnquiries", order.id), { messages: arrayUnion(message), updatedAt: message.createdAt })).catch(() => setUploadNotice("This message could not sync. Reconnect and try again."));
+    onUpdateOrder(order.id, current => ({ ...current, syncState: "pending", messages: [...(current.messages || []), message] }), "Message added to your Kavon request. It will sync when you are online.");
     setDrafts(current => ({ ...current, [order.id]: "" }));
-    setUploadNotice("Message added to your Prospec request. It will sync when you are online.");
+    setUploadNotice("Message added to your Kavon request. It will sync when you are online.");
     setOpenThread(order.id);
   }
 
@@ -201,7 +201,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
       const url = result?.ufsUrl || result?.url;
       if (!url) { setUploadNotice("Upload completed without a file link. Please try again."); setUploadingOrder(null); return; }
       sendMessage(order, { name: file.name, url, type: file.type, size: file.size });
-      setUploadNotice("Attachment uploaded and added to your Prospec request.");
+      setUploadNotice("Attachment uploaded and added to your Kavon request.");
     } catch {
       setUploadNotice("Upload failed. Check your connection and try again; the message was not sent.");
     } finally {
@@ -223,7 +223,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
         <span className="sd-account-brand-mark" aria-hidden="true">{monogram}<span className="sd-account-heart">♥</span></span>
         <div><span className="sd-account-overline">{businessName}</span><strong>Customer account</strong></div>
       </div>
-      <span className="sd-account-ready"><span aria-hidden="true">●</span> {syncStatus === "synced" ? "Synced with Prospec" : syncStatus === "offline" ? "Offline · saved on device" : syncStatus === "connecting" ? "Connecting account…" : "Sync needs attention"}</span>
+      <span className="sd-account-ready"><span aria-hidden="true">●</span> {syncStatus === "synced" ? "Synced with Kavon" : syncStatus === "offline" ? "Offline · saved on device" : syncStatus === "connecting" ? "Connecting account…" : "Sync needs attention"}</span>
     </header>
 
     {!googleConnected && <div className="sd-google-account-row">
@@ -235,7 +235,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
     </div>}
 
     <div className="sd-account-compact-intro">
-      <div><span className="sd-kicker">YOUR SPACE WITH {businessName.toUpperCase()}</span><h1>Dumela, {customerGreeting}.</h1><p>{currentOrder ? "Your requests and conversations with Prospec, in one place." : "Your Prospec enquiries, in one place."}</p></div>
+      <div><span className="sd-kicker">YOUR SPACE WITH {businessName.toUpperCase()}</span><h1>Dumela, {customerGreeting}.</h1><p>{currentOrder ? "Your requests and conversations with Kavon, in one place." : "Your Kavon enquiries, in one place."}</p></div>
       <button className="sd-account-store-link" onClick={onBrowse}>← Store</button>
     </div>
 
@@ -270,7 +270,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
       <button type="button" onClick={() => { setRewardsOpen(true); window.setTimeout(() => document.getElementById("care-rewards")?.scrollIntoView({behavior:"smooth",block:"start"}), 80); }}>Rewards</button>
     </nav>
 
-    {(announcementActive && announcement.trim() || specials.length > 0) && <section className="sd-account-from-prospec" aria-label="Updates and current specials">
+    {(announcementActive && announcement.trim() || specials.length > 0) && <section className="sd-account-from-kavon" aria-label="Updates and current specials">
       <div className="sd-account-detail-heading"><div><span className="sd-kicker">FROM PROSPEC</span><h2>What&apos;s happening</h2></div></div>
       {announcementActive && announcement.trim() && <details className="sd-account-collapsible sd-account-business-update">
         <summary><span className="sd-account-update-summary"><strong>Business updates</strong><small>{announcement.trim().slice(0, 96)}{announcement.trim().length > 96 ? "…" : ""}</small></span><b>1 update</b></summary>
@@ -309,7 +309,7 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
             <div id={"care-receipts-" + order.id}><ReceiptDocument businessName={businessName} currency={currency} accentColor={accentColor} receiptProfile={receiptProfile} order={order} /></div>
             {expanded && <section className="sd-account-conversation" id={"care-messages-" + order.id} aria-label={`Conversation for ${order.serviceName}`}>
               <div className="sd-account-conversation-heading"><div><span className="sd-kicker">YOUR CONVERSATION</span><h4>{order.serviceName}</h4></div></div>
-              <p className="sd-account-demo-explainer">Messages are linked to this request and synchronise with Prospec when connected.</p>
+              <p className="sd-account-demo-explainer">Messages are linked to this request and synchronise with Kavon when connected.</p>
               <div className="sd-account-messages" aria-live="polite">{messages.length ? messages.map(message => <article key={message.id} className={`sd-account-message is-${message.from}`}><div><strong>{message.from === "customer" ? "You" : businessName}</strong><time>{prettyDate(message.createdAt)}</time></div>{message.text && <p>{message.text}</p>}{message.attachment && <a href={message.attachment.url} target="_blank" rel="noreferrer">↗ {message.attachment.name} · Open attachment</a>}</article>) : <p className="sd-account-message-empty">No messages yet. Send a question to start the conversation.</p>}</div>
               <form className="sd-account-composer" onSubmit={event => { event.preventDefault(); sendMessage(order); }}>
                 <label htmlFor={`account-message-${order.id}`}>Write a message<textarea id={`account-message-${order.id}`} rows={3} maxLength={1200} value={drafts[order.id] || ""} onChange={event => setDrafts(current => ({ ...current, [order.id]: event.target.value }))} placeholder="Ask a question about this request…" /></label>
