@@ -226,7 +226,7 @@ function StoreVideoPreview({ src }: { src: string }) {
 
 const localDate = () => { const now = new Date(); return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-"); };
 const brandColorOptions = [
-  { color: "#00B9C7", label: "Prospec Teal" }, { color: "#20272D", label: "Charcoal" },
+  { color: "#243B30", label: "Kavon Forest" }, { color: "#172820", label: "Charcoal" },
   { color: "#FFFFFF", label: "White" }, { color: "#1B8D96", label: "Deep Teal" },
 ];
 
@@ -640,9 +640,9 @@ export default function Home() {
     const timer = window.setTimeout(() => setSpecialClock(Date.now()), delay);
     return () => window.clearTimeout(timer);
   }, [data.specials, specialClock]);
-  const [brandColors, setBrandColors] = useState<string[]>(["#00B9C7", "#20272D"]);
-  const themeColor = brandColors[0] || "#00B9C7";
-  const secondaryColor = brandColors[1] || "#20272D";
+  const [brandColors, setBrandColors] = useState<string[]>(["#243B30", "#172820"]);
+  const themeColor = brandColors[0] || "#243B30";
+  const secondaryColor = brandColors[1] || "#172820";
   const highlightColor = brandColors[2] || secondaryColor;
   const [themeReady, setThemeReady] = useState(false);
   const [identityReady, setIdentityReady] = useState(false);
@@ -654,7 +654,7 @@ export default function Home() {
   const [setupPathChosen, setSetupPathChosen] = useState(false);
   const [identityEditing, setIdentityEditing] = useState(false);
   const [identityServiceId, setIdentityServiceId] = useState<string | null>(null);
-  const [customBrandColor, setCustomBrandColor] = useState("#00B9C7");
+  const [customBrandColor, setCustomBrandColor] = useState("#243B30");
   const [businessName, setBusinessName] = useState("Kavon Group");
   const [businessCurrency, setBusinessCurrency] = useState("BWP");
   const [businessNameReady, setBusinessNameReady] = useState(false);
@@ -883,7 +883,7 @@ export default function Home() {
       if (!("serviceWorker" in navigator) || !("caches" in window)) return;
       try {
         const registration = await navigator.serviceWorker.ready;
-        const shell = await caches.open("prospec-shell-v2");
+        const shell = await caches.open("kavon-shell-v2");
         const [home, offlinePage] = await Promise.all([shell.match("/"), shell.match("/offline")]);
         if (active) setOfflineShellReady(Boolean(registration.active && home && offlinePage));
       } catch {
@@ -1375,7 +1375,7 @@ export default function Home() {
       if (response.ok) {
         setGrowthUnlocked(true);
         setAdminPassphrase("");
-        setSelectedDivision("Prospec AG");
+        setSelectedDivision("Planning & coordination");
         setAdminTab("store");
         setStoreSection("offerings");
         setView("growth");
