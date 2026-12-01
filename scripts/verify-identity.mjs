@@ -16,7 +16,7 @@ const page = read("src/app/page.tsx");
 if (manifest.name !== "Kavon Group | Events & Experiences") failures.push("manifest: wrong Kavon application name");
 if (manifest.short_name !== "Kavon") failures.push("manifest: wrong short name");
 if (manifest.theme_color !== "#172820") failures.push("manifest: wrong theme colour");
-if (!manifest.icons?.some(icon => icon.src === "/kavonlogo.png" && icon.sizes === "any" && icon.type === "image/png")) failures.push("manifest: Kavon SVG app icon missing");
+if (!manifest.icons?.some(icon => icon.src === "/kavonlogo.png" && icon.sizes === "any" && icon.type === "image/png")) failures.push("manifest: Kavon PNG app icon missing");
 if (!fs.existsSync(path.join(root,"public/kavonlogo.png"))) failures.push("Kavon logo missing");
 if (!appManifest.includes('name: "Kavon Group | Events & Experiences"')) failures.push("app manifest: wrong application name");
 if (!layout.includes('applicationName:"Kavon Group"')) failures.push("layout: wrong application name");
