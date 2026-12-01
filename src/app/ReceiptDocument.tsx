@@ -81,7 +81,7 @@ export default function ReceiptDocument({ businessName, currency, accentColor, r
         <span className="sd-receipt-state">{paymentState}</span>
       </header>
       {showRegisteredName ? <p className="sd-receipt-registered">Registered name: {registeredName}</p> : null}
-      <div className="sd-receipt-heading"><span>{quotePending ? "ENQUIRY RECORD" : paid > 0 ? "PAYMENT RECORD" : "REQUEST RECORD"}</span><h2>{quotePending ? "Quote requested" : paymentState === "Paid in full" ? "Paid in full" : paymentState === "Partially paid" ? "Part payment" : "Payment outstanding"}</h2><p>{quotePending ? "One or more selected items do not have a published price. Prospec will review the brief and prepare a quotation." : paymentState === "Paid in full" ? "The recorded preview balance is settled." : paymentState === "Partially paid" ? "A preview payment has been recorded; the remaining balance is shown below." : "This request is recorded. No payment has been recorded."}</p></div>
+      <div className="sd-receipt-heading"><span>{quotePending ? "ENQUIRY RECORD" : paid > 0 ? "PAYMENT RECORD" : "REQUEST RECORD"}</span><h2>{quotePending ? "Quote requested" : paymentState === "Paid in full" ? "Paid in full" : paymentState === "Partially paid" ? "Part payment" : "Payment outstanding"}</h2><p>{quotePending ? "One or more selected items do not have a published price. Kavon will review the brief and prepare a quotation." : paymentState === "Paid in full" ? "The recorded preview balance is settled." : paymentState === "Partially paid" ? "A preview payment has been recorded; the remaining balance is shown below." : "This request is recorded. No payment has been recorded."}</p></div>
       <dl className="sd-receipt-meta">
         <div><dt>Record number</dt><dd>{receiptNumber}</dd></div>
         <div><dt>Request date</dt><dd>{dateLabel(order.createdAt)}</dd></div>
@@ -103,7 +103,7 @@ export default function ReceiptDocument({ businessName, currency, accentColor, r
       </div>}
       {receiptProfile?.registration ? <p className="sd-receipt-tax">Business reference: {receiptProfile.registration}</p> : null}
       {order.brief ? <div className="sd-receipt-brief"><span>REQUEST NOTES</span><p>{order.brief}</p></div> : null}
-      <footer className="sd-receipt-footer"><strong>{receiptProfile?.footer || "Thank you for your business."}</strong><small>Local Prospec preview record only. This app does not process or independently verify payments. Keep this document with the related job record.</small><button className="sd-small-button sd-receipt-download" type="button" onClick={printReceipt}>Download / print PDF</button></footer>
+      <footer className="sd-receipt-footer"><strong>{receiptProfile?.footer || "Thank you for your business."}</strong><small>Local Kavon preview record only. This app does not process or independently verify payments. Keep this document with the related job record.</small><button className="sd-small-button sd-receipt-download" type="button" onClick={printReceipt}>Download / print PDF</button></footer>
     </div>
   </details>;
 }
