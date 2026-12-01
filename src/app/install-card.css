@@ -85,3 +85,25 @@
 .i13-install-mark-image{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .plugInstallMark{display:grid;place-items:center;overflow:hidden;padding:0}
 .plugInstallMarkImage{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+
+
+/* Kavon installation identity: use the supplied full wordmark without changing
+   the protected native prompt, card placement, dismissal or collapse behaviour. */
+.i13-install-card{border-color:rgba(23,40,32,.18);background:linear-gradient(145deg,#fff 0%,#f4f1e9 100%);box-shadow:0 14px 38px rgba(23,40,32,.16)}
+.i13-install-mark{flex-basis:76px;width:76px;height:40px;border-radius:7px;background:transparent;box-shadow:none;overflow:hidden}
+.i13-install-mark-image{display:block;width:100%;height:100%;object-fit:contain;border-radius:0}
+.i13-install-brand strong{color:#172820}
+.i13-install-brand small{color:#657168}
+.i13-install-action{background:linear-gradient(100deg,#172820 0%,#294536 52%,#172820 100%);color:#fff;box-shadow:0 5px 14px rgba(23,40,32,.18)}
+.i13-install-action:before{animation-name:kavon-install-sheen}
+.i13-install-collapse{background:#e9eee9;color:#172820}
+.i13-install-close{background:#edf0eb;color:#26352c}
+.i13-install-action:focus-visible,.i13-install-close:focus-visible,.i13-install-collapse:focus-visible{outline:3px solid #829b86;outline-offset:3px}
+.plugInstallModal:before{background:linear-gradient(90deg,#172820 0 28%,#829b86 28% 100%)}
+.plugInstallMark{background:#172820;border-color:#829b86}
+.plugInstallMarkImage{object-fit:contain;padding:4px}
+.plugInstallKicker,.plugInstallModal h2 em{color:#47664f}
+.plugInstallPrimary{background:#172820;color:#fff;box-shadow:0 8px 20px rgba(23,40,32,.2)}
+.plugInstallPrimary:hover{background:#294536}
+.plugInstallClose:focus-visible,.plugInstallSecondary:focus-visible{outline:3px solid #829b86;outline-offset:3px}
+@keyframes kavon-install-sheen{0%,62%{transform:translateX(-120%)}82%,100%{transform:translateX(120%)}}
