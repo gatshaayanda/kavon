@@ -33,3 +33,6 @@ export async function hasProspecAdminSession(request?: Request) {
   const b = Buffer.from(expected);
   return a.length === b.length && timingSafeEqual(a, b);
 }
+
+// Kavon API compatibility export; preserve the existing signed HttpOnly session contract.
+export const hasKavonAdminSession = hasProspecAdminSession;
