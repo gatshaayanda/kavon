@@ -1735,6 +1735,11 @@ return <main className="servicePreview serviceDemo" style={{ "--studio-accent": 
     <div className="kavon-hero-visual" aria-label="Event production and guest experience"><div className="kavon-hero-image kavon-hero-image-main"><span>01 / THE EXPERIENCE</span></div><div className="kavon-hero-image kavon-hero-image-detail"><span>02 / EVERY DETAIL</span></div><div className="kavon-hero-stamp"><strong>K</strong><span>YOUR VISION<br/>OUR EXECUTION</span></div></div>
   </div>
   <div className="kavon-store-intro" id="kavon-services"><div><span className="kavon-eyebrow">WHAT WE BRING TO THE TABLE</span><h2>One team. <em>Every moving part.</em></h2></div><p>From the first conversation to the final guest transfer, we coordinate the details that turn an idea into an experience.</p></div>
+  <section className="kavon-process" aria-label="How Kavon works">
+    <div className="kavon-process-step"><span>01</span><div><strong>Envision</strong><p>We listen, understand the occasion and shape the right experience around your brief.</p></div></div>
+    <div className="kavon-process-step"><span>02</span><div><strong>Create</strong><p>We bring the plan, people, production and details together.</p></div></div>
+    <div className="kavon-process-step"><span>03</span><div><strong>Execute</strong><p>We coordinate delivery so every part works together on the day.</p></div></div>
+  </section>
   <div className="kavon-store-tools">
     <div className="kavon-store-tools-line"><span className="kavon-eyebrow">THE SERVICE COLLECTION</span><span className="kavon-catalogue-count" aria-live="polite">{visibleServices.length} services</span></div>
     <label className="kavon-store-search"><span aria-hidden="true">⌕</span><input type="search" value={storeSearch} onChange={event=>setStoreSearch(event.target.value)} placeholder="Search services…" aria-label="Search Kavon services"/>{storeSearch&&<button type="button" onClick={()=>setStoreSearch("")} aria-label="Clear search">×</button>}</label>
