@@ -4,7 +4,7 @@
 - Product: **Kavon Group | Events & Experiences**, Botswana.
 - Public proposition: event planning, production, hospitality and guest-experience coordination.
 - Current catalogue categories: Planning & coordination; Event production; Décor & styling; Guest experience; Guest logistics; Event operations; Hospitality; Creative direction.
-- Public voice: clear, confident, considered and service-led. Do not reintroduce Prospec Group, its divisions, slogans or source-business claims.
+- Public voice: clear, confident, considered and service-led. Do not reintroduce the previous source-business identity, divisions, slogans or claims.
 - Repository: `gatshaayanda/kavon`, branch `main`.
 - This project inherited selected Business OS patterns. Internal compatibility identifiers may retain historical names where changing them would risk a working flow; they are not public identity.
 
