@@ -14,7 +14,7 @@ Read `DESIGN.md` before visual changes. Kavon is an event and experience brand, 
 ## Architecture
 - Next.js App Router; public Store, customer journey and owner workspace are composed in `src/app/page.tsx`.
 - Customer Account: `src/app/AccountWorkspace.tsx`.
-- Catalogue seed and category definitions: `src/lib/prospec-catalogue.ts` (exports Kavon-named data; filename and compatibility exports are legacy implementation details).
+- Catalogue seed and category definitions: `src/lib/kavon-catalogue.ts` (exports Kavon-named data; filename and compatibility exports are legacy implementation details).
 - Firebase browser client: `src/lib/firebase/client.ts`.
 - Firebase Admin SDK: `src/lib/firebase/admin.ts`; it rejects credentials for any project other than `kavon-c8233`.
 - Customer API: `src/app/api/customer/enquiries/route.ts`.
