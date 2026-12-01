@@ -58,7 +58,7 @@ export async function PUT(request: NextRequest) {
       const existingData = existingSnapshot.data() || {};
       const existingServices = Array.isArray(existingData.services) ? existingData.services as Record<string, unknown>[] : [];
       const division = typeof body.division === "string" ? body.division : "";
-      const allowedDivisions = kavonCategories.map(category => category.name);
+      const allowedDivisions: string[] = kavonCategories.map(category => category.name);
       if (growth && !allowedDivisions.includes(division)) return NextResponse.json({ error: "That division is not available to Growth Desk." }, { status: 403 });
       if (growth) {
         const existingSpecials = Array.isArray(existingData.specials) ? existingData.specials as Record<string, unknown>[] : [];
