@@ -253,7 +253,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
   const installCard = installState === "native" && installHelpOpen && isIosSafari() ? (
     <div style={installShellStyle} role="presentation">
       <section className="plugInstallModal" role="dialog" aria-modal="false" aria-labelledby="plug-install-title" aria-describedby="plug-install-message">
-        <div className="plugInstallTop"><span className="plugInstallMark"><img className="plugInstallMarkImage" src="/prospec-icon.svg" alt="" /></span><span className="plugInstallTag">PROSPEC GROUP · PITBULLS OF BRANDING</span><button type="button" className="plugInstallClose" aria-label="Close install guidance" onClick={dismissInstall}>×</button></div>
+        <div className="plugInstallTop"><span className="plugInstallMark"><img className="plugInstallMarkImage" src="/kavon-mark.svg" alt="" /></span><span className="plugInstallTag">KAVON GROUP · EVENTS & EXPERIENCES</span><button type="button" className="plugInstallClose" aria-label="Close install guidance" onClick={dismissInstall}>×</button></div>
         <div className="plugInstallKicker">IPHONE &amp; IPAD</div>
         <h2 id="plug-install-title">Add to Home Screen.</h2>
         <p id="plug-install-message">In Safari, tap <b>Share</b>, choose <b>Add to Home Screen</b>, then tap <b>Add</b>. Open the new Home Screen icon to launch the installed app.</p>
@@ -265,7 +265,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
       <div className="pwaInstallInfo" style={{...installShellStyle, position: "relative", left: "auto", right: "auto", bottom: "auto", width: "100%", maxWidth: 520, margin: 0}}>
         <div>
           <strong id="plug-embedded-title"><span aria-hidden="true">🌐 </span>OPEN PROSPEC GROUP IN YOUR BROWSER</strong>
-          <span id="plug-embedded-message">{embeddedAndroid ? <>Open Prospec Group in Chrome to continue. Chrome will offer its own installation action when the app is eligible.</> : <>Prospec Group opened inside another app. Open this page in your browser to continue.</>}</span>
+          <span id="plug-embedded-message">{embeddedAndroid ? <>Open Kavon Group in Chrome to continue. Chrome will offer its own installation action when the app is eligible.</> : <>Kavon Group opened inside another app. Open this page in your browser to continue.</>}</span>
         </div>
         <div className="pwaInstallActions" style={{display:"flex",justifyContent:"flex-end"}}>
           <button ref={embeddedActionRef} type="button" style={{background:"#0866FF",color:"#fff"}} onClick={openBrowser}>{embeddedAndroid ? "OPEN IN CHROME" : "OPEN IN BROWSER"}</button>
@@ -276,14 +276,14 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
 
   return <>
     {!environment().standalone && installState !== "embedded" && (canInstall || canShowManualInstall) && !installCardDismissed && !(installState === "native" && installHelpOpen) && (
-      <aside className={`i13-install-card${installCardCollapsed ? " is-collapsed" : ""}`} aria-label="Install Prospec Group">
+      <aside className={`i13-install-card${installCardCollapsed ? " is-collapsed" : ""}`} aria-label="Install Kavon Group">
         <div className="i13-install-brand">
-          <span className="i13-install-mark" aria-hidden="true"><img className="i13-install-mark-image" src="/prospec-icon.svg" alt="" /></span>
+          <span className="i13-install-mark" aria-hidden="true"><img className="i13-install-mark-image" src="/kavon-mark.svg" alt="" /></span>
           <span><strong>PROSPEC GROUP</strong><small>PITBULLS OF BRANDING</small></span>
         </div>
         <button className="i13-install-close" type="button" aria-label="Dismiss install prompt" onClick={dismissInstall}>×</button>
         <button className="i13-install-collapse" type="button" aria-label={installCardCollapsed ? "Expand install invitation" : "Collapse install invitation"} aria-expanded={!installCardCollapsed} onClick={() => setInstallCardCollapsed((value) => !value)}>{installCardCollapsed ? "＋" : "−"}</button>
-        {!installCardCollapsed && <button className="i13-install-action" type="button" onClick={install}>Install Prospec Group <span aria-hidden="true">↗</span></button>}
+        {!installCardCollapsed && <button className="i13-install-action" type="button" onClick={install}>Install Kavon Group <span aria-hidden="true">↗</span></button>}
       </aside>
     )}
     {installCard}
