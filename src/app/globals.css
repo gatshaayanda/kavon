@@ -8417,9 +8417,6 @@ h1 em,
 .serviceDemo .sd-admin .sd-division-rail>button.is-selected strong,.serviceDemo .sd-admin .sd-division-rail>button.is-selected span{color:#172820}
 .serviceDemo .sd-admin .sd-division-rail>button:focus-visible,.serviceDemo .sd-admin .sd-division-switcher-heading>button:focus-visible{outline-color:#829b86}
 .serviceDemo .sd-admin .sd-division-scope{color:#56645a}
-.serviceDemo .sd-growth-assigned-category{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #cbd8c8;border-radius:10px;background:#fff;color:#172820}
-.serviceDemo .sd-growth-assigned-category strong{font-size:.86rem}
-.serviceDemo .sd-growth-assigned-category span{color:#647365;font-size:.72rem}
 .serviceDemo .sd-admin .sd-owner-shift-panel,.serviceDemo .sd-admin .sd-availability-control{border-color:#dfe6dc}
 .serviceDemo .sd-admin .sd-owner-shift-panel{border-left-color:#47664f}
 .serviceDemo .sd-admin .sd-owner-shift-title .sd-kicker,.serviceDemo .sd-admin .sd-availability-control .sd-kicker{color:#47664f}
