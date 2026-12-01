@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import sharp from "sharp";
 
-const source = "public/ProspecLogo.png";
+const source = "public/kavonlogo.png";
 try {
   await fs.access(source);
 } catch {
-  throw new Error("The approved Prospec Group master logo is missing at public/ProspecLogo.png");
+  throw new Error("The Kavon Group logo is missing at public/kavonlogo.png");
 }
 
 for (const size of [180, 192, 512]) {
@@ -20,12 +20,12 @@ for (const size of [180, 192, 512]) {
       width: size,
       height: size,
       channels: 4,
-      background: "#20272D"
+      background: "#172820"
     }
   })
     .composite([{ input: logo, gravity: "centre" }])
     .png()
-    .toFile(`public/prospec-icon-${size}.png`);
+    .toFile(`public/kavon-icon-${size}.png`);
 }
 
-console.log("Generated square Prospec app icons from public/ProspecLogo.png.");
+console.log("Generated square Kavon app icons from public/kavonlogo.png.");
