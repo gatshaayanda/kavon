@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { hasKavonAdminSession } from "@/lib/admin-session";
 import { hasKavonGrowthSession } from "@/lib/growth-session";
 import { getKavonAdminDb } from "@/lib/firebase/admin";
-import { KAVON_CATALOGUE_SEED_VERSION, kavonCatalogue, kavonCategories } from "@/lib/prospec-catalogue";
+import { KAVON_CATALOGUE_SEED_VERSION, kavonCatalogue, kavonCategories } from "@/lib/kavon-catalogue";
 
 export const runtime = "nodejs";
 
