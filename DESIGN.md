@@ -5,7 +5,7 @@ Kavon Group plans, produces and coordinates events and guest experiences in Bots
 
 Positioning: **Events & Experiences**. Brand promise: **We envision. We create. We execute.**
 
-Do not use Prospec's identity, divisions, slogans or unrelated source-business language. Kavon should feel like an event and experience partner, not a generic catalogue template.
+Do not use the previous source-business identity, divisions, slogans or unrelated language. Kavon should feel like an event and experience partner, not a generic catalogue template.
 
 ## Visual genre
 - Dominant: **Atmosphere** — communicate anticipation, setting, detail and the quality of a considered guest experience.
