@@ -1,4 +1,4 @@
-name: Verify Prospec
+name: Verify Kavon
 
 on:
   workflow_dispatch:
