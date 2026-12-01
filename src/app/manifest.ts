@@ -15,7 +15,7 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "en",
     categories: ["business", "events", "lifestyle"],
     prefer_related_applications: false,
-    icons: [{ src: "/kavon-mark.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }],
+    icons: [{ src: "/kavon-mark.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
     shortcuts: [
       { name: "Explore services", short_name: "Services", description: "Explore Kavon services", url: "/#services", icons: [{ src: "/kavon-mark.svg", sizes: "any", type: "image/svg+xml" }] },
       { name: "My account", short_name: "Account", description: "Review your Kavon enquiries", url: "/?view=account", icons: [{ src: "/kavon-mark.svg", sizes: "any", type: "image/svg+xml" }] },
