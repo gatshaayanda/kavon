@@ -8397,3 +8397,34 @@ h1 em,
 .serviceDemo .sd-payment-history{display:grid;gap:5px;margin:8px 0;padding:9px 10px;border:1px solid #dfe5ec;border-radius:9px;background:#f8fafc}
 .serviceDemo .sd-payment-history>strong{font-size:.7rem;color:#344054}
 .serviceDemo .sd-payment-history p{margin:0;font-size:.68rem;color:#596579;font-variant-numeric:tabular-nums}
+
+
+/* Kavon owner workspace: calm forest-green operations surfaces, with the existing
+   compact layout, category filtering and responsive behaviour preserved. */
+.serviceDemo .sd-admin .sd-os-heading{border-color:#dfe6dc}
+.serviceDemo .sd-admin .sd-os-heading .sd-kicker,.serviceDemo .sd-admin .sd-growth-heading .sd-kicker{color:#47664f}
+.serviceDemo .sd-admin .sd-os-heading p{color:#56645a}
+.serviceDemo .sd-admin .sd-os-status{border-color:#c9d5c7;background:#f0f4ee;color:#47664f}
+.serviceDemo .sd-admin .sd-division-switcher{background:#f4f1e9;border-bottom-color:#dce4d9;box-shadow:0 5px 16px rgba(23,40,32,.08)}
+.serviceDemo .sd-admin .sd-division-switcher-heading .sd-kicker{color:#47664f}
+.serviceDemo .sd-admin .sd-division-switcher-heading>button{border-color:#cbd6c9;background:#fff;color:#26382b}
+.serviceDemo .sd-admin .sd-division-switcher-heading>button.is-selected{background:#172820;border-color:#172820;color:#fff}
+.serviceDemo .sd-admin .sd-division-rail>button{border-color:#d9e2d6;background:#fff;color:#26382b}
+.serviceDemo .sd-admin .sd-division-rail>button strong{color:#26382b}
+.serviceDemo .sd-admin .sd-division-rail>button span{color:#68766a}
+.serviceDemo .sd-admin .sd-division-rail>button:hover{border-color:#829b86;background:#f8faf6}
+.serviceDemo .sd-admin .sd-division-rail>button.is-selected{border-color:#47664f;background:#eaf0e8;color:#172820;box-shadow:inset 0 0 0 1px rgba(71,102,79,.08)}
+.serviceDemo .sd-admin .sd-division-rail>button.is-selected strong,.serviceDemo .sd-admin .sd-division-rail>button.is-selected span{color:#172820}
+.serviceDemo .sd-admin .sd-division-rail>button:focus-visible,.serviceDemo .sd-admin .sd-division-switcher-heading>button:focus-visible{outline-color:#829b86}
+.serviceDemo .sd-admin .sd-division-scope{color:#56645a}
+.serviceDemo .sd-growth-assigned-category{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #cbd8c8;border-radius:10px;background:#fff;color:#172820}
+.serviceDemo .sd-growth-assigned-category strong{font-size:.86rem}
+.serviceDemo .sd-growth-assigned-category span{color:#647365;font-size:.72rem}
+.serviceDemo .sd-admin .sd-owner-shift-panel,.serviceDemo .sd-admin .sd-availability-control{border-color:#dfe6dc}
+.serviceDemo .sd-admin .sd-owner-shift-panel{border-left-color:#47664f}
+.serviceDemo .sd-admin .sd-owner-shift-title .sd-kicker,.serviceDemo .sd-admin .sd-availability-control .sd-kicker{color:#47664f}
+.serviceDemo .sd-admin .sd-store-design-nav button[aria-pressed="true"],.serviceDemo .sd-admin .sd-os-nav button[aria-pressed="true"]{background:#172820;border-color:#172820;color:#fff}
+.serviceDemo .sd-admin .prospec-special-form{background:#f7f8f4;border-color:#dfe6dc}
+.serviceDemo .sd-admin .prospec-special-list>article{border-color:#dfe6dc;background:#fff}
+.serviceDemo .sd-admin .prospec-special-list-head>b{color:#47664f}
+@media(max-width:760px){.serviceDemo .sd-growth-assigned-category{align-items:flex-start;flex-direction:column;gap:4px}}
