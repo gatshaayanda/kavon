@@ -264,7 +264,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
     <div style={embeddedInstallStyle} role="alertdialog" aria-modal="true" aria-labelledby="plug-embedded-title" aria-describedby="plug-embedded-message">
       <div className="pwaInstallInfo" style={{...installShellStyle, position: "relative", left: "auto", right: "auto", bottom: "auto", width: "100%", maxWidth: 520, margin: 0}}>
         <div>
-          <strong id="plug-embedded-title"><span aria-hidden="true">🌐 </span>OPEN PROSPEC GROUP IN YOUR BROWSER</strong>
+          <strong id="plug-embedded-title"><span aria-hidden="true">🌐 </span>OPEN KAVON GROUP IN YOUR BROWSER</strong>
           <span id="plug-embedded-message">{embeddedAndroid ? <>Open Kavon Group in Chrome to continue. Chrome will offer its own installation action when the app is eligible.</> : <>Kavon Group opened inside another app. Open this page in your browser to continue.</>}</span>
         </div>
         <div className="pwaInstallActions" style={{display:"flex",justifyContent:"flex-end"}}>
@@ -279,7 +279,7 @@ export default function PwaRegister({ initialEmbedded = false, initialAndroid = 
       <aside className={`i13-install-card${installCardCollapsed ? " is-collapsed" : ""}`} aria-label="Install Kavon Group">
         <div className="i13-install-brand">
           <span className="i13-install-mark" aria-hidden="true"><img className="i13-install-mark-image" src="/kavon-mark.svg" alt="" /></span>
-          <span><strong>PROSPEC GROUP</strong><small>PITBULLS OF BRANDING</small></span>
+          <span><strong>KAVON GROUP</strong><small>EVENTS &amp; EXPERIENCES</small></span>
         </div>
         <button className="i13-install-close" type="button" aria-label="Dismiss install prompt" onClick={dismissInstall}>×</button>
         <button className="i13-install-collapse" type="button" aria-label={installCardCollapsed ? "Expand install invitation" : "Collapse install invitation"} aria-expanded={!installCardCollapsed} onClick={() => setInstallCardCollapsed((value) => !value)}>{installCardCollapsed ? "＋" : "−"}</button>
