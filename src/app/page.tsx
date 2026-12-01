@@ -13,7 +13,7 @@ import ReceiptDocument from "@/app/ReceiptDocument";
 import AdminMoneyInsights from "@/app/AdminMoneyInsights";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { collection, doc, getDoc, onSnapshot, orderBy, query, setDoc, where } from "firebase/firestore";
-import { getProspecDb, ensureCustomerAuth } from "@/lib/firebase/client";
+import { getKavonDb, ensureCustomerAuth } from "@/lib/firebase/client";
 
 type Service = { id: string; name: string; industry?: string; price: number; description: string; media: string; mediaType: "image" | "video"; active: boolean; custom?: boolean };
 type Special = { id: string; serviceId: string; division: string; regularPrice: number; specialPrice: number; startAt?: string; endAt?: string; status: "Draft" | "Scheduled" | "Published" | "Paused" | "Archived"; createdAt: string; updatedAt: string };
@@ -24,12 +24,12 @@ type DiscountClaim = { id: string; email: string; code: string; amount: number; 
 type JourneyEvent = { id: string; event: string; screen: string; at: string; sessionId: string; serviceId?: string; serviceName?: string; orderId?: string; source: "page" | "guide" };
 type PreviewData = { services: Service[]; specials?: Special[]; orders: PreviewOrder[]; journeyEvents?: JourneyEvent[]; availability?: "available" | "limited" | "unavailable"; announcement: string; announcementActive?: boolean; announcementImage?: string; views: number; events?: PreviewEvent[]; discountAmount?: number; rewardTitle?: string; rewardDescription?: string; rewardImage?: string; rewardActive?: boolean; discountClaims?: DiscountClaim[]; receiptProfile?: { legalName: string; registration: string; address: string; phone: string; footer: string } };
 type SharedExample = { id: string; businessName: string; currency: string; brandColors: string[]; data: Partial<PreviewData> };
-const STORAGE_KEY = "prospec:service-preview:v1";
-const SETUP_DRAFT_KEY = "prospec:business-setup-draft:v1";
-const CUSTOMER_SELECTION_KEY = "prospec:customer-selected-services:v1";
+const STORAGE_KEY = "kavon:service-preview:v1";
+const SETUP_DRAFT_KEY = "kavon:business-setup-draft:v1";
+const CUSTOMER_SELECTION_KEY = "kavon:customer-selected-services:v1";
 
-const emptyData: PreviewData = { services: [], specials: [], orders: [], availability: "available", announcement: "", announcementActive: false, announcementImage: "", views: 0, events: [], discountAmount: 0, rewardTitle: "", rewardDescription: "", rewardImage: "", rewardActive: false, discountClaims: [], receiptProfile: { legalName: "Prospec Group", registration: "", address: "", phone: "", footer: "Thank you for your business." } };
-const CURRENCY_KEY = "prospec:business-currency:v1";
+const emptyData: PreviewData = { services: [], specials: [], orders: [], availability: "available", announcement: "", announcementActive: false, announcementImage: "", views: 0, events: [], discountAmount: 0, rewardTitle: "", rewardDescription: "", rewardImage: "", rewardActive: false, discountClaims: [], receiptProfile: { legalName: "Kavon Group", registration: "", address: "", phone: "", footer: "Thank you for your business." } };
+const CURRENCY_KEY = "kavon:business-currency:v1";
 let sharedExampleCache: { token: string; value: SharedExample | null } | null = null;
 function readSharedExampleFromUrl(): SharedExample | null {
   if (typeof window === "undefined") return null;
@@ -126,8 +126,8 @@ function findSavedBusinessWorkspaces(): SavedBusinessWorkspace[] {
     const found: SavedBusinessWorkspace[] = [];
     for (const suffix of suffixes) {
       const raw = window.localStorage.getItem(STORAGE_KEY + suffix);
-      const name = (window.localStorage.getItem("prospec:business-name:v1" + suffix) || "").trim();
-      const identityComplete = window.localStorage.getItem("prospec:identity-complete:v1" + suffix) === "true";
+      const name = (window.localStorage.getItem("kavon:business-name:v1" + suffix) || "").trim();
+      const identityComplete = window.localStorage.getItem("kavon:identity-complete:v1" + suffix) === "true";
       let parsed: Partial<PreviewData> | null = null;
       try { parsed = raw ? JSON.parse(raw) as Partial<PreviewData> : null; } catch { continue; }
       const services = Array.isArray(parsed?.services) ? parsed.services : [];
@@ -156,14 +156,13 @@ const serviceEmoji = (name: string) => {
   if (/consult|strategy|business|service/.test(label)) return "💼";
   return "✨";
 };
-function prospecPlaceholderFor(service: Service): string {
-  const name=service.name.toLowerCase();
-  if(service.industry==="Prospec AG") return "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=80";
-  if(service.industry==="Prospec Supplies") return "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80";
-  if(service.industry==="Prospec NFC") return "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=80";
-  if(/shirt|hat|apparel|embroidery|football kit/.test(name)) return "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80";
-  if(/flyer|vinyl|label|print|banner|gazebo|signage/.test(name)) return "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=900&q=80";
-  return "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=900&q=80";
+function kavonPlaceholderFor(service: Service): string {
+  const label = (service.industry + " " + service.name).toLowerCase();
+  if (/production|stage|sound|lighting/.test(label)) return "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1000&q=85";
+  if (/decor|styling|floral|design/.test(label)) return "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1000&q=85";
+  if (/vip|hospitality|holding/.test(label)) return "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1000&q=85";
+  if (/transfer|guest|logistics/.test(label)) return "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=85";
+  return "https://images.unsplash.com/photo-1511578314322-379f1b9b6f7b?auto=format&fit=crop&w=1000&q=85";
 }
 const accentInk = (hex: string) => {
   const values = hex.match(/[0-9a-f]{2}/gi)?.map(value => parseInt(value, 16) / 255) || [0.3, 0.3, 0.3];
@@ -264,13 +263,13 @@ export default function Home() {
   function recordJourneyEvent(event: string, details: { screen?: string; serviceId?: string; serviceName?: string; orderId?: string; source?: "page" | "guide" } = {}) {
     let sessionId = "session-unavailable";
     try {
-      sessionId = window.sessionStorage.getItem("prospec:journey-session:v1") || ("S-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8));
-      window.sessionStorage.setItem("prospec:journey-session:v1", sessionId);
+      sessionId = window.sessionStorage.getItem("kavon:journey-session:v1") || ("S-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8));
+      window.sessionStorage.setItem("kavon:journey-session:v1", sessionId);
     } catch { /* session identity is optional */ }
     const entry: JourneyEvent = { id: "J-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7), event, screen: details.screen || (view === "admin" ? "briefcase-" + adminTab : view === "account" ? "customer-account" : "store"), at: new Date().toISOString(), sessionId, ...(details.serviceId ? { serviceId: details.serviceId } : {}), ...(details.serviceName ? { serviceName: details.serviceName } : {}), ...(details.orderId ? { orderId: details.orderId } : {}), source: details.source || "page" };
     if (event === "request_submitted") {
       try {
-        const key = "prospec:guide-events:v1";
+        const key = "kavon:guide-events:v1";
         const events = JSON.parse(window.sessionStorage.getItem(key) || "[]") as { event: string; screen: string; at: string }[];
         window.sessionStorage.setItem(key, JSON.stringify([...events, { event: "request_submitted", screen: entry.screen, at: entry.at }].slice(-60)));
       } catch { /* guide nudge suppression is optional */ }
@@ -288,9 +287,9 @@ export default function Home() {
   useEffect(() => {
     if (!ready) return;
     try {
-      if (window.sessionStorage.getItem("prospec:journey-store-viewed:v1") !== "yes") {
+      if (window.sessionStorage.getItem("kavon:journey-store-viewed:v1") !== "yes") {
         recordJourneyEvent("store_viewed", { screen: "store" });
-        window.sessionStorage.setItem("prospec:journey-store-viewed:v1", "yes");
+        window.sessionStorage.setItem("kavon:journey-store-viewed:v1", "yes");
       }
     } catch { recordJourneyEvent("store_viewed", { screen: "store" }); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -313,9 +312,9 @@ export default function Home() {
   const endOwnerShiftRef = useRef<(expired?: boolean, signOut?: boolean) => void>(() => {});
   useEffect(() => {
     try {
-      const savedDuration = Number(window.localStorage.getItem(getStorageKey("prospec:owner-session-duration:v1")));
+      const savedDuration = Number(window.localStorage.getItem(getStorageKey("kavon:owner-session-duration:v1")));
       if (Number.isInteger(savedDuration) && savedDuration >= 1 && savedDuration <= 24) setSessionDurationHours(savedDuration);
-      window.localStorage.removeItem(getStorageKey("prospec:owner-session:v1"));
+      window.localStorage.removeItem(getStorageKey("kavon:owner-session:v1"));
       const incoming = readSharedExampleFromUrl();
       if (incoming) {
         setSharedExample(incoming);
@@ -326,11 +325,11 @@ export default function Home() {
           if (!window.localStorage.getItem(key)) {
             const independentData: PreviewData = { ...emptyData, ...incoming.data, orders: [], events: [], views: 0, discountClaims: [], receiptProfile: { ...emptyData.receiptProfile! } };
             window.localStorage.setItem(key, JSON.stringify(independentData));
-            window.localStorage.setItem(getStorageKey("prospec:business-name:v1"), incoming.businessName);
-            window.localStorage.setItem(getStorageKey("prospec:business-palette:v1"), JSON.stringify(incoming.brandColors));
-            window.localStorage.setItem(getStorageKey("prospec:store-theme:v1"), incoming.brandColors[0]);
+            window.localStorage.setItem(getStorageKey("kavon:business-name:v1"), incoming.businessName);
+            window.localStorage.setItem(getStorageKey("kavon:business-palette:v1"), JSON.stringify(incoming.brandColors));
+            window.localStorage.setItem(getStorageKey("kavon:store-theme:v1"), incoming.brandColors[0]);
             window.localStorage.setItem(getStorageKey(CURRENCY_KEY), incoming.currency);
-            window.localStorage.setItem(getStorageKey("prospec:identity-complete:v1"), "true");
+            window.localStorage.setItem(getStorageKey("kavon:identity-complete:v1"), "true");
           }
         }
       }
@@ -385,7 +384,7 @@ export default function Home() {
           rewardImage: typeof storefront.rewardImage === "string" ? storefront.rewardImage : "",
           discountAmount: typeof storefront.discountAmount === "number" && Number.isFinite(storefront.discountAmount) ? storefront.discountAmount : storefront.rewardActive === true ? 5 : 0,
           receiptProfile: storefront.receiptProfile && typeof storefront.receiptProfile === "object" ? {
-            legalName: typeof storefront.receiptProfile.legalName === "string" ? storefront.receiptProfile.legalName : "Prospec Group",
+            legalName: typeof storefront.receiptProfile.legalName === "string" ? storefront.receiptProfile.legalName : "Kavon Group",
             registration: typeof storefront.receiptProfile.registration === "string" ? storefront.receiptProfile.registration : "",
             address: typeof storefront.receiptProfile.address === "string" ? storefront.receiptProfile.address : "",
             phone: current.receiptProfile?.phone || "",
@@ -396,7 +395,7 @@ export default function Home() {
         setOwnerCloudReady(true);
         setOwnerCloudError(false);
       })
-      .catch(error => { if (active) { setOwnerCloudReady(false); setOwnerCloudError(true); setNotice("The shared Prospec workspace could not be reached. Your live customer records have not been loaded."); } });
+      .catch(error => { if (active) { setOwnerCloudReady(false); setOwnerCloudError(true); setNotice("The shared Kavon workspace could not be reached. Your live customer records have not been loaded."); } });
     return () => { active = false; };
   }, [adminUnlocked, growthUnlocked, view]);
 
@@ -415,7 +414,7 @@ export default function Home() {
       rewardImage: data.rewardImage || "",
       discountAmount: Number.isFinite(data.discountAmount) ? data.discountAmount : 0,
       receiptProfile: {
-        legalName: data.receiptProfile?.legalName || "Prospec Group",
+        legalName: data.receiptProfile?.legalName || "Kavon Group",
         registration: data.receiptProfile?.registration || "",
         address: data.receiptProfile?.address || "",
         footer: data.receiptProfile?.footer || "Thank you for your business.",
@@ -563,7 +562,7 @@ export default function Home() {
   const [whatsapp, setWhatsapp] = useState("");
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(getStorageKey("prospec:customer-profile:v1"));
+      const saved = window.localStorage.getItem(getStorageKey("kavon:customer-profile:v1"));
       if (saved) {
         const profile = JSON.parse(saved) as { name?: unknown; email?: unknown; whatsapp?: unknown };
         if (typeof profile.name === "string") setCustomerName(profile.name.slice(0, 100));
@@ -576,8 +575,8 @@ export default function Home() {
   useEffect(() => {
     if (!customerProfileReady) return;
     try {
-      if (customerName.trim() || email.trim() || whatsapp.trim()) window.localStorage.setItem(getStorageKey("prospec:customer-profile:v1"), JSON.stringify({ name: customerName.trim(), email: email.trim(), whatsapp: whatsapp.trim() }));
-      else window.localStorage.removeItem(getStorageKey("prospec:customer-profile:v1"));
+      if (customerName.trim() || email.trim() || whatsapp.trim()) window.localStorage.setItem(getStorageKey("kavon:customer-profile:v1"), JSON.stringify({ name: customerName.trim(), email: email.trim(), whatsapp: whatsapp.trim() }));
+      else window.localStorage.removeItem(getStorageKey("kavon:customer-profile:v1"));
     } catch { setNotice("Your customer details could not be remembered on this device."); }
   }, [customerName, email, whatsapp, customerProfileReady]);
   const [notificationOptIn, setNotificationOptIn] = useState(false);
@@ -656,14 +655,14 @@ export default function Home() {
   const [identityEditing, setIdentityEditing] = useState(false);
   const [identityServiceId, setIdentityServiceId] = useState<string | null>(null);
   const [customBrandColor, setCustomBrandColor] = useState("#00B9C7");
-  const [businessName, setBusinessName] = useState("Prospec Group");
+  const [businessName, setBusinessName] = useState("Kavon Group");
   const [businessCurrency, setBusinessCurrency] = useState("BWP");
   const [businessNameReady, setBusinessNameReady] = useState(false);
   const [setupDraftReady, setSetupDraftReady] = useState(false);
 
   useEffect(() => {
     try {
-      const savedName = window.localStorage.getItem(getStorageKey("prospec:business-name:v1"));
+      const savedName = window.localStorage.getItem(getStorageKey("kavon:business-name:v1"));
       if (savedName) setBusinessName(savedName.slice(0, 48));
     } catch { /* use the preview business name */ }
     setBusinessNameReady(true);
@@ -671,7 +670,7 @@ export default function Home() {
 
   useEffect(() => {
     if (!businessNameReady || !identityComplete) return;
-    try { window.localStorage.setItem(getStorageKey("prospec:business-name:v1"), businessName.trim().slice(0, 48) || "Prospec Group"); }
+    try { window.localStorage.setItem(getStorageKey("kavon:business-name:v1"), businessName.trim().slice(0, 48) || "Kavon Group"); }
     catch { setNotice("Business name could not be saved on this device."); }
   }, [businessName, businessNameReady, identityComplete]);
 
@@ -713,8 +712,8 @@ export default function Home() {
   useEffect(() => {
     try { const savedCurrency = window.localStorage.getItem(getStorageKey(CURRENCY_KEY)); if (savedCurrency && supportedCurrencies.includes(savedCurrency as typeof supportedCurrencies[number])) setBusinessCurrency(savedCurrency); } catch { /* default to BWP */ }
     try {
-      const savedPalette = window.localStorage.getItem(getStorageKey("prospec:business-palette:v1"));
-      const savedTheme = window.localStorage.getItem(getStorageKey("prospec:store-theme:v1"));
+      const savedPalette = window.localStorage.getItem(getStorageKey("kavon:business-palette:v1"));
+      const savedTheme = window.localStorage.getItem(getStorageKey("kavon:store-theme:v1"));
       if (savedPalette) {
         const parsed = JSON.parse(savedPalette);
         if (Array.isArray(parsed)) {
@@ -742,20 +741,20 @@ export default function Home() {
     document.documentElement.style.setProperty("--studio-accent-highlight", highlightColor);
     if (!themeReady || !identityComplete) return;
     try {
-      window.localStorage.setItem(getStorageKey("prospec:business-palette:v1"), JSON.stringify(brandColors));
-      window.localStorage.setItem(getStorageKey("prospec:store-theme:v1"), themeColor);
+      window.localStorage.setItem(getStorageKey("kavon:business-palette:v1"), JSON.stringify(brandColors));
+      window.localStorage.setItem(getStorageKey("kavon:store-theme:v1"), themeColor);
     } catch { setNotice("Brand colours could not be saved on this device."); }
   }, [brandColors, themeColor, secondaryColor, highlightColor, themeReady, identityComplete]);
 
   useEffect(() => {
-    try { setOwnerNotes(window.localStorage.getItem(getStorageKey("prospec:owner-notes:v1")) || ""); }
+    try { setOwnerNotes(window.localStorage.getItem(getStorageKey("kavon:owner-notes:v1")) || ""); }
     catch { setNotice("My Notes could not be loaded from this browser."); }
     setNotesReady(true);
   }, []);
 
   useEffect(() => {
     if (!notesReady) return;
-    try { window.localStorage.setItem(getStorageKey("prospec:owner-notes:v1"), ownerNotes); }
+    try { window.localStorage.setItem(getStorageKey("kavon:owner-notes:v1"), ownerNotes); }
     catch { setNotice("My Notes could not be saved on this device."); }
   }, [ownerNotes, notesReady]);
 
@@ -767,7 +766,7 @@ export default function Home() {
         // Older preview data did not persist a separate customer profile. Restore the
         // most recently used customer so their existing local requests are visible.
         try {
-          const savedProfile = window.localStorage.getItem(getStorageKey("prospec:customer-profile:v1"));
+          const savedProfile = window.localStorage.getItem(getStorageKey("kavon:customer-profile:v1"));
           const latestOrder = Array.isArray(parsed.orders) ? parsed.orders[0] : undefined;
           const profileHasWhatsapp = savedProfile ? typeof (JSON.parse(savedProfile) as { whatsapp?: unknown }).whatsapp === "string" : false;
           if (!savedProfile && latestOrder) {
@@ -806,15 +805,15 @@ export default function Home() {
       if (!active) return;
       setCustomerUid(user.uid);
       setCloudSyncStatus(navigator.onLine ? "connecting" : "offline");
-      const db = getProspecDb();
-      void getDoc(doc(db, "prospecCustomers", user.uid)).then(profileSnapshot => {
+      const db = getKavonDb();
+      void getDoc(doc(db, "kavonCustomers", user.uid)).then(profileSnapshot => {
         if (!active || !profileSnapshot.exists()) return;
         const profile = profileSnapshot.data();
         if (typeof profile.name === "string" && profile.name) setCustomerName(profile.name);
         if (typeof profile.email === "string" && profile.email) setEmail(profile.email);
         if (typeof profile.phone === "string" && profile.phone) setWhatsapp(profile.phone);
       }).catch(() => { /* contact details can still be entered manually */ });
-      const enquiriesQuery = query(collection(db, "prospecEnquiries"), where("customerId", "==", user.uid));
+      const enquiriesQuery = query(collection(db, "kavonEnquiries"), where("customerId", "==", user.uid));
       stopEnquiries = onSnapshot(enquiriesQuery, { includeMetadataChanges: true }, snapshot => {
         if (!active) return;
         if (viewRef.current !== "admin") {
@@ -827,7 +826,7 @@ export default function Home() {
         }
         setCloudSyncStatus(!navigator.onLine ? "offline" : snapshot.metadata.hasPendingWrites || snapshot.metadata.fromCache ? "connecting" : "synced");
       }, () => { if (active) setCloudSyncStatus("error"); });
-      stopStorefront = onSnapshot(doc(db, "prospecPublic", "storefront"), snapshot => {
+      stopStorefront = onSnapshot(doc(db, "kavonPublic", "storefront"), snapshot => {
         // The owner Briefcase edits from its authenticated GET/readback path.
         // Do not let an older listener snapshot overwrite an in-progress owner edit.
         if (!active || !snapshot.exists() || viewRef.current === "admin") return;
@@ -846,7 +845,7 @@ export default function Home() {
           rewardImage: typeof remote.rewardImage === "string" ? remote.rewardImage : "",
           discountAmount: typeof remote.discountAmount === "number" && Number.isFinite(remote.discountAmount) ? remote.discountAmount : remote.rewardActive === true ? 5 : current.discountAmount,
           receiptProfile: remote.receiptProfile && typeof remote.receiptProfile === "object" ? {
-            legalName: typeof remote.receiptProfile.legalName === "string" ? remote.receiptProfile.legalName : "Prospec Group",
+            legalName: typeof remote.receiptProfile.legalName === "string" ? remote.receiptProfile.legalName : "Kavon Group",
             registration: typeof remote.receiptProfile.registration === "string" ? remote.receiptProfile.registration : "",
             address: typeof remote.receiptProfile.address === "string" ? remote.receiptProfile.address : "",
             phone: current.receiptProfile?.phone || "",
@@ -1102,7 +1101,7 @@ export default function Home() {
     setRewardDiscountDraft(String(Number(exampleData.discountAmount) > 0 ? Number(exampleData.discountAmount) : 5));
     try {
       window.localStorage.setItem(getStorageKey(STORAGE_KEY), JSON.stringify(exampleData));
-      window.localStorage.setItem("prospec:shared-example-visited:" + sharedExample.id, "yes");
+      window.localStorage.setItem("kavon:shared-example-visited:" + sharedExample.id, "yes");
     } catch { setNotice("The example loaded, but this browser could not save its local copy. Your changes may not persist."); }
     setBusinessName(sharedExample.businessName);
     setBusinessCurrency(sharedExample.currency);
@@ -1116,7 +1115,7 @@ export default function Home() {
   function shareBusinessExample() {
     const snapshot: SharedExample = {
       id: "example-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
-      businessName: businessName.trim() || "Prospec Group",
+      businessName: businessName.trim() || "Kavon Group",
       currency: businessCurrency,
       brandColors: brandColors.slice(0, 3),
       data: {
@@ -1224,15 +1223,15 @@ export default function Home() {
       : { ...emptyData, services: nextServices, announcement, announcementActive, announcementImage, views: data.views };
     try {
       window.localStorage.setItem(getStorageKey(STORAGE_KEY), JSON.stringify(nextData));
-      window.localStorage.setItem(getStorageKey("prospec:business-name:v1"), name.slice(0, 48));
-      window.localStorage.setItem(getStorageKey("prospec:business-palette:v1"), JSON.stringify(brandColors.slice(0, 3)));
-      window.localStorage.setItem(getStorageKey("prospec:store-theme:v1"), themeColor);
+      window.localStorage.setItem(getStorageKey("kavon:business-name:v1"), name.slice(0, 48));
+      window.localStorage.setItem(getStorageKey("kavon:business-palette:v1"), JSON.stringify(brandColors.slice(0, 3)));
+      window.localStorage.setItem(getStorageKey("kavon:store-theme:v1"), themeColor);
       window.localStorage.setItem(getStorageKey(CURRENCY_KEY), businessCurrency);
-      window.localStorage.setItem(getStorageKey("prospec:identity-complete:v1"), "true");
+      window.localStorage.setItem(getStorageKey("kavon:identity-complete:v1"), "true");
       window.localStorage.removeItem(getStorageKey(SETUP_DRAFT_KEY));
       if (!identityEditing && confirmedOverwrite) {
-        window.localStorage.removeItem(getStorageKey("prospec:owner-notes:v1"));
-        window.localStorage.removeItem(getStorageKey("prospec:account-extras:v1"));
+        window.localStorage.removeItem(getStorageKey("kavon:owner-notes:v1"));
+        window.localStorage.removeItem(getStorageKey("kavon:account-extras:v1"));
         setOwnerNotes("");
       }
       setData(nextData);
@@ -1254,7 +1253,7 @@ export default function Home() {
     if (new URLSearchParams(window.location.search).get("sample") !== "1") return;
     sampleLaunchHandled.current = true;
     let alreadyVisited = false;
-    try { alreadyVisited = window.localStorage.getItem("prospec:shared-example-visited:" + sharedExample.id) === "yes"; }
+    try { alreadyVisited = window.localStorage.getItem("kavon:shared-example-visited:" + sharedExample.id) === "yes"; }
     catch { /* If storage is unavailable, preserve the direct first-visit experience. */ }
     if (!alreadyVisited) loadSharedBusinessExample();
   }, [sharedExample, isSharedExampleWorkspace, identityComplete]);
@@ -1289,7 +1288,7 @@ export default function Home() {
       let total = 0;
       for (let index = 0; index < window.localStorage.length; index += 1) {
         const key = window.localStorage.key(index);
-        if (!key || !key.startsWith("prospec:")) continue;
+        if (!key || !key.startsWith("kavon:")) continue;
         total += new Blob([key, window.localStorage.getItem(key) || ""]).size;
       }
       return total;
@@ -1347,7 +1346,7 @@ export default function Home() {
     setSessionExpiresAt(expiresAt);
     setSessionNow(now);
     lastAdminActivity.current = now;
-    try { window.localStorage.setItem(getStorageKey("prospec:owner-session:v1"), JSON.stringify({ startedAt: now, expiresAt })); } catch { /* the current Briefcase still tracks its active shift */ }
+    try { window.localStorage.setItem(getStorageKey("kavon:owner-session:v1"), JSON.stringify({ startedAt: now, expiresAt })); } catch { /* the current Briefcase still tracks its active shift */ }
     commitData(current => ({ ...current, events: [{ id: "EV-" + now.toString(36), kind: "shift-start", label: "Owner Briefcase opened · " + new Date(now).toLocaleString(), at: new Date(now).toISOString() }, ...(current.events || [])] }), "Your Briefcase shift has started.");
   }
   function requestAdminLogin() {
@@ -1402,7 +1401,7 @@ export default function Home() {
   function endOwnerShift(expired = false, signOut = true) {
     const now = Date.now();
     if (shiftStartedAt) commitData(current => ({ ...current, events: [{ id: "EV-" + now.toString(36), kind: expired ? "session-expired" : "shift-end", label: expired ? "Owner Briefcase locked after inactivity or maximum duration" : "Owner Briefcase closed", at: new Date(now).toISOString() }, ...(current.events || [])] }), expired ? "Your Briefcase shift ended and owner access was locked." : "Your Briefcase shift has ended.");
-    try { window.localStorage.removeItem(getStorageKey("prospec:owner-session:v1")); } catch { /* no-op */ }
+    try { window.localStorage.removeItem(getStorageKey("kavon:owner-session:v1")); } catch { /* no-op */ }
     setShiftStartedAt(null);
     setSessionExpiresAt(null);
     if (signOut) {
@@ -1426,7 +1425,7 @@ export default function Home() {
         const key = getStorageKey(STORAGE_KEY);
         const saved = JSON.parse(window.localStorage.getItem(key) || "null") as PreviewData | null;
         if (saved) window.localStorage.setItem(key, JSON.stringify({ ...saved, events: [{ id: "EV-" + Date.now().toString(36), kind: "shift-end", label: "Owner Briefcase screen closed", at: new Date().toISOString() }, ...(saved.events || [])] }));
-        window.localStorage.removeItem(getStorageKey("prospec:owner-session:v1"));
+        window.localStorage.removeItem(getStorageKey("kavon:owner-session:v1"));
       } catch { /* browser shutdown must never block closing the page */ }
     };
     window.addEventListener("pagehide", closeShift);
@@ -1435,11 +1434,11 @@ export default function Home() {
   function setOwnerSessionDuration(value: number) {
     const safeValue = Math.max(1, Math.min(24, Math.round(value)));
     setSessionDurationHours(safeValue);
-    try { window.localStorage.setItem(getStorageKey("prospec:owner-session-duration:v1"), String(safeValue)); } catch { /* in-memory setting remains */ }
+    try { window.localStorage.setItem(getStorageKey("kavon:owner-session-duration:v1"), String(safeValue)); } catch { /* in-memory setting remains */ }
     if (shiftStartedAt) {
       const expiresAt = shiftStartedAt + safeValue * 60 * 60 * 1000;
       setSessionExpiresAt(expiresAt);
-      try { window.localStorage.setItem(getStorageKey("prospec:owner-session:v1"), JSON.stringify({ startedAt: shiftStartedAt, expiresAt })); } catch { /* in-memory timer remains */ }
+      try { window.localStorage.setItem(getStorageKey("kavon:owner-session:v1"), JSON.stringify({ startedAt: shiftStartedAt, expiresAt })); } catch { /* in-memory timer remains */ }
     }
   }
   function openAdminGuide(target?: "services" | "announcement" | "requests") {
@@ -1492,9 +1491,9 @@ export default function Home() {
     try {
       order.customerId = customer.uid;
       order.email = customerEmail;
-      void setDoc(doc(getProspecDb(), "prospecCustomers", customer.uid), { uid: customer.uid, name: customerName.trim(), email: customerEmail, phone: whatsapp.trim(), updatedAt: createdAt }, { merge: true }).catch(() => { /* the enquiry remains the primary customer record */ });
+      void setDoc(doc(getKavonDb(), "kavonCustomers", customer.uid), { uid: customer.uid, name: customerName.trim(), email: customerEmail, phone: whatsapp.trim(), updatedAt: createdAt }, { merge: true }).catch(() => { /* the enquiry remains the primary customer record */ });
       const { id: _localId, syncState: _syncState, ...enquiryRecord } = order;
-      void setDoc(doc(getProspecDb(), "prospecEnquiries", id), { ...enquiryRecord, customerId: customer.uid, messages: [] }, { merge: false }).catch(() => {
+      void setDoc(doc(getKavonDb(), "kavonEnquiries", id), { ...enquiryRecord, customerId: customer.uid, messages: [] }, { merge: false }).catch(() => {
         setCloudSyncStatus("error");
         setData(current => ({ ...current, orders: current.orders.map(item => item.id === id ? { ...item, syncState: "failed" } : item) }));
         setNotice("Your request is still saved on this device, but the shared database rejected the sync. Check your connection and retry.");
@@ -1504,7 +1503,7 @@ export default function Home() {
       setNotice("Your customer session could not be established. Please reconnect and try again; your request has not been submitted.");
       return;
     }
-    if (!commitData(current => ({ ...current, orders: [order, ...current.orders], discountClaims: claim ? (current.discountClaims || []).map(item => item.id === claim.id ? { ...item, status: "Redeemed" as const } : item) : current.discountClaims, events: [{ id: "EV-"+Date.now().toString(36), kind: "request", label: "Customer request received · "+order.serviceName, at: new Date().toISOString() }, ...(current.events || [])] }), navigator.onLine ? "Request saved. Waiting for Prospec's shared database to confirm it. No payment was taken." : "Request saved on this device and queued to sync when you reconnect. No payment was taken.")) return;
+    if (!commitData(current => ({ ...current, orders: [order, ...current.orders], discountClaims: claim ? (current.discountClaims || []).map(item => item.id === claim.id ? { ...item, status: "Redeemed" as const } : item) : current.discountClaims, events: [{ id: "EV-"+Date.now().toString(36), kind: "request", label: "Customer request received · "+order.serviceName, at: new Date().toISOString() }, ...(current.events || [])] }), navigator.onLine ? "Request saved. Waiting for Kavon's shared database to confirm it. No payment was taken." : "Request saved on this device and queued to sync when you reconnect. No payment was taken.")) return;
     recordJourneyEvent("request_submitted", { screen: "customer-account", serviceId: order.serviceId, serviceName: order.serviceName, orderId: order.id });
     setView("account"); setOrderFormOpen(false); setSelected(null); setSelectedServiceIds([]); setCustomSelections([]); setCatalogueQuery(""); setPromoCode("");
     try { window.localStorage.removeItem(getStorageKey(CUSTOMER_SELECTION_KEY)); } catch { /* selection state is already cleared in memory */ }
@@ -1518,8 +1517,8 @@ export default function Home() {
       setData(current => ({ ...current, orders: current.orders.map(item => item.id === order.id ? { ...item, syncState: "pending" } : item) }));
       setCloudSyncStatus("connecting");
       const { id: _localId, syncState: _syncState, ...record } = order;
-      await setDoc(doc(getProspecDb(), "prospecEnquiries", order.id), { ...record, customerId: customer.uid, messages: order.messages || [] }, { merge: false });
-      setNotice("Retry accepted. Waiting for Prospec's shared database to confirm the request.");
+      await setDoc(doc(getKavonDb(), "kavonEnquiries", order.id), { ...record, customerId: customer.uid, messages: order.messages || [] }, { merge: false });
+      setNotice("Retry accepted. Waiting for Kavon's shared database to confirm the request.");
     } catch {
       setData(current => ({ ...current, orders: current.orders.map(item => item.id === order.id ? { ...item, syncState: "failed" } : item) }));
       setCloudSyncStatus("error");
@@ -1527,7 +1526,7 @@ export default function Home() {
     }
   }
   function buildAdminHubHandoffUrl() {
-    const preview = { businessName: businessName.trim() || "Prospec Group", currency: businessCurrency, brandColors: brandColors.slice(0, 3), services: activeServices.slice(0, 8).map(service => ({ name: service.name, industry: service.industry || "", price: service.price, description: service.description || "" })), journey: [...previewJourney, ...(data.orders.length && !previewJourney.includes("Customer request submitted") ? ["Customer request submitted"] : []), ...(data.discountClaims?.length && !previewJourney.includes("Racing discount earned") ? ["Racing discount earned"] : [])] };
+    const preview = { businessName: businessName.trim() || "Kavon Group", currency: businessCurrency, brandColors: brandColors.slice(0, 3), services: activeServices.slice(0, 8).map(service => ({ name: service.name, industry: service.industry || "", price: service.price, description: service.description || "" })), journey: [...previewJourney, ...(data.orders.length && !previewJourney.includes("Customer request submitted") ? ["Customer request submitted"] : []), ...(data.discountClaims?.length && !previewJourney.includes("Racing discount earned") ? ["Racing discount earned"] : [])] };
     const params = new URLSearchParams({ source: "iteration13", preview: JSON.stringify(preview) });
     return "https://www.adminhub-global.com/?" + params.toString();
   }
@@ -1621,7 +1620,7 @@ export default function Home() {
   }
 
     const namedSavedBusiness = savedBusinessOptions.find(option => option.name.trim() && !/^your business$/i.test(option.name.trim()));
-  const savedBusinessName = namedSavedBusiness?.name.trim() || (businessName.trim() && !/^your business$/i.test(businessName.trim()) ? businessName.trim() : "Prospec Group");
+  const savedBusinessName = namedSavedBusiness?.name.trim() || (businessName.trim() && !/^your business$/i.test(businessName.trim()) ? businessName.trim() : "Kavon Group");
   const setupChecklist = [
     { label: "Business name", complete: Boolean(businessName.trim()) },
     { label: "Pricing currency", complete: supportedCurrencies.includes(businessCurrency as typeof supportedCurrencies[number]) },
@@ -1652,7 +1651,7 @@ return <main className="servicePreview serviceDemo" style={{ "--studio-accent": 
       </section>
       <div className="sd-identity-onboarding-layout">
         <div className="sd-identity-onboarding-copy">
-          <h1><span>{businessName.trim() || "Prospec Group"}</span> <em>at work.</em></h1>
+          <h1><span>{businessName.trim() || "Kavon Group"}</span> <em>at work.</em></h1>
           <section className="sd-identity-setup-step sd-identity-identity-step" aria-labelledby="sd-identity-step-title">
             <div className="sd-identity-step-heading"><span>01 / BUSINESS IDENTITY</span><strong id="sd-identity-step-title">Make it yours</strong></div>
             <label className="sd-identity-name-label">Business name
@@ -1706,8 +1705,8 @@ return <main className="servicePreview serviceDemo" style={{ "--studio-accent": 
       </div>
       </>}
     {pendingConfirm?.kind === "overwrite-business" && <div className="sd-confirm-backdrop" onClick={() => setPendingConfirm(null)}><section className="sd-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="sd-onboarding-overwrite-title" aria-describedby="sd-onboarding-overwrite-description" onClick={event => event.stopPropagation()}><span className="sd-kicker">CONFIRM ACTION</span><h2 id="sd-onboarding-overwrite-title">Replace the saved business?</h2><p id="sd-onboarding-overwrite-description">This replaces the current business name, colours, currency and products / services. Its saved customer requests, messages and owner notes on this device will also be cleared. This cannot be undone.</p><div className="sd-confirm-actions"><button type="button" className="sd-button sd-outline" autoFocus onClick={() => setPendingConfirm(null)}>Keep existing setup</button><button type="button" className="sd-button sd-primary" onClick={() => { setPendingConfirm(null); completeBusinessIdentity(true); }}>Replace and create</button></div></section></div>}</section> : <>
-    <div className="sd-topline"><div className="sd-wrap"><details className="sd-connect-details"><summary className={(online ? "sd-connect" : "sd-connect is-offline") + (offlineShellReady ? " is-offline-ready" : "")} aria-label={offlineShellReady ? "Offline ready on this device; open details" : online ? "Connected to Prospec cloud; open details" : "Offline sync; open details"}><i />{offlineShellReady ? "Offline ready" : online ? "Prospec cloud" : "Offline · sync queued"}<span className="sd-connect-chevron" aria-hidden="true">⌄</span></summary><div className="sd-connect-popover"><strong>{offlineShellReady ? "The Store is ready to reopen on this device without internet." : "Your Prospec workspace is online."}</strong><span>{offlineShellReady ? "When an app update is ready, tap Refresh to switch to the latest version." : "Customer requests and messages are saved to the shared Prospec workspace when you are connected."}</span><span>Requests and messages you send while offline are saved on this device and sent when your connection returns. File uploads need internet.</span></div></details></div></div>
-    <header className="sd-header"><div className="sd-wrap sd-nav"><button className="sd-brand" onClick={() => { setView("shop"); setNotice(""); window.scrollTo({top:0,behavior:"smooth"}); }} aria-label="Back to Store"><img className="prospec-header-wordmark" src="/ProspecLogo.png" alt="Prospec Group" /></button><nav className="prospec-primary-nav" aria-label="Account"><button type="button" className={view === "account" ? "is-active" : ""} aria-label={`Account, ${data.orders.length} requests`} title="Account" aria-current={view === "account" ? "page" : undefined} onClick={() => { recordPreviewJourney("Customer account opened"); recordActivity("account", "Customer account opened"); setView("account"); setNotice(""); }}><svg className="prospec-account-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.4 3.1-5.2 7-5.2s6.3 1.8 7 5.2"/></svg><span className="sd-count">{data.orders.length}</span></button></nav>
+    <div className="sd-topline"><div className="sd-wrap"><details className="sd-connect-details"><summary className={(online ? "sd-connect" : "sd-connect is-offline") + (offlineShellReady ? " is-offline-ready" : "")} aria-label={offlineShellReady ? "Offline ready on this device; open details" : online ? "Connected to Kavon cloud; open details" : "Offline sync; open details"}><i />{offlineShellReady ? "Offline ready" : online ? "Kavon cloud" : "Offline · sync queued"}<span className="sd-connect-chevron" aria-hidden="true">⌄</span></summary><div className="sd-connect-popover"><strong>{offlineShellReady ? "The Store is ready to reopen on this device without internet." : "Your Kavon workspace is online."}</strong><span>{offlineShellReady ? "When an app update is ready, tap Refresh to switch to the latest version." : "Customer requests and messages are saved to the shared Kavon workspace when you are connected."}</span><span>Requests and messages you send while offline are saved on this device and sent when your connection returns. File uploads need internet.</span></div></details></div></div>
+    <header className="sd-header"><div className="sd-wrap sd-nav"><button className="sd-brand" onClick={() => { setView("shop"); setNotice(""); window.scrollTo({top:0,behavior:"smooth"}); }} aria-label="Back to Store"><img className="prospec-header-wordmark" src="/ProspecLogo.png" alt="Kavon Group" /></button><nav className="prospec-primary-nav" aria-label="Account"><button type="button" className={view === "account" ? "is-active" : ""} aria-label={`Account, ${data.orders.length} requests`} title="Account" aria-current={view === "account" ? "page" : undefined} onClick={() => { recordPreviewJourney("Customer account opened"); recordActivity("account", "Customer account opened"); setView("account"); setNotice(""); }}><svg className="prospec-account-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.4 3.1-5.2 7-5.2s6.3 1.8 7 5.2"/></svg><span className="sd-count">{data.orders.length}</span></button></nav>
 </div></header>
 
     {view !== "login" && <ServiceGuide
@@ -1724,57 +1723,34 @@ return <main className="servicePreview serviceDemo" style={{ "--studio-accent": 
 
 
     {view === "shop" && <>
-      <section className="sd-services sd-wrap sd-digital-store sd-store-collection prospec-storefront" id="services">
-        <div className="prospec-catalogue-heading" id="prospec-catalogue">
-          <div className="prospec-catalogue-copy">
-            <span className="prospec-eyebrow">THE PROSPEC STORE · BOTSWANA</span>
-          </div>
-          <aside className="prospec-store-signature" aria-label="Prospec Group divisions">
-            <span>PROSPEC GROUP / PITBULLS OF BRANDING</span>
-            <strong>We keep our noses in <em>other people&apos;s business.</em></strong>
-            <div><span>PROSPEC AG</span><span>SUPPLIES</span><span>NFC</span><span>AG PRINTING</span></div>
-            <small>MARKETING · SOURCING · DIGITAL IDENTITY · PRINT</small>
-          </aside>
-        </div>
-        <div className="prospec-store-tools">
-          <div className="prospec-store-tools-top">
-            <span className="prospec-catalogue-count" aria-live="polite">{visibleServices.length} of {activeServices.length} offerings</span>
-            
-          </div>
-          <label className="prospec-store-search"><span aria-hidden="true">⌕</span><input type="search" value={storeSearch} onChange={event=>setStoreSearch(event.target.value)} placeholder="Search products and services" aria-label="Search products and services"/>{storeSearch&&<button type="button" onClick={()=>setStoreSearch("")} aria-label="Clear search">×</button>}</label>
-          <div className="prospec-division-filters" role="group" aria-label="Filter catalogue by department">
-            <button type="button" aria-pressed={catalogueDivision==="All"} onClick={()=>setCatalogueDivision("All")}>Everything</button>
-            {prospecDivisions.map(item=><button key={item.name} type="button" aria-pressed={catalogueDivision===item.name} onClick={()=>setCatalogueDivision(item.name)}><span className="prospec-division-filter-icon" aria-hidden="true">{item.icon==="megaphone"?<Megaphone size={15}/>:item.icon==="package-search"?<PackageSearch size={15}/>:item.icon==="contact-round"?<ContactRound size={15}/>:<Printer size={15}/>}</span><span>{item.publicLabel}</span></button>)}
-          </div>
-        </div>
-        <div className="sd-storefront-bar prospec-store-status">
-          <div className="sd-storefront-title"><div><span className="sd-kicker">A CLEAR NEXT STEP</span><p className="prospec-next-step-copy">Browse what we offer. Choose what you need. Track your enquiry in My Account.</p><StoreAnnouncementSlot active={announcementIsActive && Boolean(data.announcement.trim() || data.announcementImage)} message={data.announcement} image={data.announcementImage}/></div></div>
-          <div className="sd-storefront-signals"><span className={"sd-store-availability is-"+(data.availability || "available")}><i aria-hidden="true"/>{data.availability==="limited"?"Limited availability":data.availability==="unavailable"?"Temporarily unavailable":"Taking requests"}</span></div>
-        </div>
-        <div className={"sd-service-grid sd-store-grid prospec-product-grid "+(visibleServices.length===1?"has-featured-item":visibleServices.length>4?"has-catalogue":"has-small-catalogue")}>
-          {visibleServices.length ? visibleServices.map((service,index)=><article className="sd-service-card sd-store-card prospec-product-card" key={service.id}>
-            <div className={"sd-service-media sd-media-"+(index%4)+(service.mediaType==="video"?" is-video":"")}>
-              {!service.media&&<><img className="prospec-placeholder-photo" src={prospecPlaceholderFor(service)} alt="" loading="lazy"/><span className="prospec-image-note">Illustrative image</span></>}
-              {service.media&&service.mediaType==="video"?<StoreVideoPreview src={service.media}/>:service.media?<StoreMediaImage src={service.media} alt={service.name+" preview"}/>:null}
-              {service.media&&service.mediaType==="video"&&<span className="sd-service-media-badge">VIDEO PREVIEW</span>}
-            </div>
-            <div className="sd-service-info">
-              {service.industry&&<div className="sd-service-meta"><span>{service.industry}</span></div>}
-              <div className="sd-service-title"><h3 title={service.name}>{service.name}</h3>{(() => { const special = currentSpecialFor(service.id); return special ? <strong className="prospec-special-prices"><del>{catalogueMoney(special.regularPrice)}</del><b>{catalogueMoney(special.specialPrice)}</b></strong> : <strong>{service.custom||service.price<=0?"Quote on request":catalogueMoney(service.price)}</strong>; })()}</div>{(() => { const special = currentSpecialFor(service.id); return special ? <div className="prospec-special-badge"><b>SPECIAL</b><span>Save {catalogueMoney(special.regularPrice-special.specialPrice)} · {Math.round((special.regularPrice-special.specialPrice)/special.regularPrice*100)}% off</span>{(special.startAt||special.endAt)&&<small>{special.startAt?"From "+new Date(special.startAt).toLocaleDateString("en-BW",{timeZone:"Africa/Gaborone",day:"numeric",month:"short",year:"numeric"}):""}{special.startAt&&special.endAt?" · ":""}{special.endAt?<>Until {new Date(special.endAt).toLocaleDateString("en-BW",{timeZone:"Africa/Gaborone",day:"numeric",month:"short",year:"numeric"})} · <SpecialCountdown endAt={special.endAt}/></>:""}</small>}</div> : null; })()}
-              <p>{service.description}</p>
-              <button className="sd-order-button" onClick={()=>beginOrder(service)}>Request this item <span aria-hidden="true">↗</span></button>
-            </div>
-          </article>) : <div className="sd-store-empty"><span aria-hidden="true">⌕</span><strong>No matches just yet.</strong><p>Try another search or choose a different department.</p><button type="button" onClick={()=>{setStoreSearch("");setCatalogueDivision("All");}}>Show all offerings</button></div>}
-        </div>
-      </section>
-      <section className="prospec-contact prospec-contact-refined sd-wrap" aria-labelledby="prospec-contact-title">
-        <div><span className="prospec-eyebrow">YOUR NEXT MOVE</span><h2 id="prospec-contact-title">Got a brief? <em>Bring it.</em></h2><p>Choose an offering or send a general request. Your Prospec Account keeps the conversation and updates together.</p><button type="button" onClick={()=>{setView("account");setNotice("Tell Prospec what you need and we’ll route your enquiry to the right division.");}}>Start your request <span aria-hidden="true">↗</span></button></div>
-        <div className="prospec-contact-details"><strong>Rooted in Botswana. Ready beyond.</strong><span>Prospec Group serves customers from its Botswana base, with local and international sourcing and services.</span><strong>Home base</strong><span>Gaborone, Botswana · Serving customers locally and internationally</span></div>
-      </section>
+<section className="kavon-storefront" id="services">
+  <div className="kavon-hero">
+    <div className="kavon-hero-copy">
+      <span className="kavon-eyebrow">KAVON GROUP · EVENTS & EXPERIENCES</span>
+      <h1>We envision.<br/><em>We create.</em><br/>We execute.</h1>
+      <p>Thoughtfully planned. Beautifully produced. Seamlessly delivered. We bring the people, details and moving parts together to make every experience count.</p>
+      <div className="kavon-hero-actions"><a href="#kavon-services">Explore our services <span aria-hidden="true">↘</span></a><button type="button" onClick={()=>{setView("account");setNotice("Tell Kavon about the experience you have in mind.");}}>Start a conversation <span aria-hidden="true">↗</span></button></div>
+      <div className="kavon-hero-foot"><span>GABORONE · BOTSWANA</span><span>EVENTS / PRODUCTION / HOSPITALITY</span></div>
+    </div>
+    <div className="kavon-hero-visual" aria-label="Event production and guest experience"><div className="kavon-hero-image kavon-hero-image-main"><span>01 / THE EXPERIENCE</span></div><div className="kavon-hero-image kavon-hero-image-detail"><span>02 / EVERY DETAIL</span></div><div className="kavon-hero-stamp"><strong>K</strong><span>YOUR VISION<br/>OUR EXECUTION</span></div></div>
+  </div>
+  <div className="kavon-store-intro" id="kavon-services"><div><span className="kavon-eyebrow">WHAT WE BRING TO THE TABLE</span><h2>One team. <em>Every moving part.</em></h2></div><p>From the first conversation to the final guest transfer, we coordinate the details that turn an idea into an experience.</p></div>
+  <div className="kavon-store-tools">
+    <div className="kavon-store-tools-line"><span className="kavon-eyebrow">THE SERVICE COLLECTION</span><span className="kavon-catalogue-count" aria-live="polite">{visibleServices.length} services</span></div>
+    <label className="kavon-store-search"><span aria-hidden="true">⌕</span><input type="search" value={storeSearch} onChange={event=>setStoreSearch(event.target.value)} placeholder="Search services…" aria-label="Search Kavon services"/>{storeSearch&&<button type="button" onClick={()=>setStoreSearch("")} aria-label="Clear search">×</button>}</label>
+    <div className="kavon-category-filters" role="group" aria-label="Filter services by category"><button type="button" aria-pressed={catalogueDivision==="All"} onClick={()=>setCatalogueDivision("All")}>All services</button>{prospecDivisions.map(item=><button key={item.name} type="button" aria-pressed={catalogueDivision===item.name} onClick={()=>setCatalogueDivision(item.name)}>{item.publicLabel}</button>)}</div>
+  </div>
+  <div className="kavon-store-status"><div className="kavon-store-status-copy"><span className="kavon-eyebrow">A GOOD EXPERIENCE STARTS HERE</span><p>Explore the ways we can help. Select a service to tell us what you’re planning.</p>{announcementIsActive&&Boolean(data.announcement.trim()||data.announcementImage)&&<aside className="kavon-announcement"><span>NOTE FROM KAVON</span>{data.announcement.trim()&&<p>{data.announcement.trim()}</p>}{data.announcementImage&&<StoreMediaImage src={data.announcementImage} alt="Kavon announcement"/>}</aside>}</div><span className={"kavon-availability is-"+(data.availability||"available")}>{data.availability==="limited"?"Limited availability":data.availability==="unavailable"?"Currently unavailable":"Taking enquiries"}</span></div>
+  <div className="kavon-service-grid">{visibleServices.length?visibleServices.map((service,index)=><article className="kavon-service-card" key={service.id}>
+    <div className={"kavon-service-media kavon-service-media-"+(index%4)}>{!service.media&&<img src={kavonPlaceholderFor(service)} alt="" loading="lazy"/>}{service.media&&service.mediaType==="video"?<StoreVideoPreview src={service.media}/>:service.media?<StoreMediaImage src={service.media} alt={service.name+" preview"}/>:null}<span className="kavon-service-index">{String(index+1).padStart(2,"0")} / KAVON SERVICE</span></div>
+    <div className="kavon-service-info"><span className="kavon-service-category">{service.industry||"Events & experiences"}</span><div className="kavon-service-title"><h3>{service.name}</h3><strong>{service.custom||service.price<=0?"Let’s discuss":catalogueMoney(service.price)}</strong></div><p>{service.description}</p><button className="kavon-service-cta" onClick={()=>beginOrder(service)}>Enquire about this service <span aria-hidden="true">↗</span></button></div>
+  </article>):<div className="kavon-store-empty"><strong>Nothing found this time.</strong><p>Try another search or view the full collection.</p><button type="button" onClick={()=>{setStoreSearch("");setCatalogueDivision("All");}}>View all services</button></div>}</div>
+</section>
+<section className="kavon-contact"><div className="kavon-contact-inner"><span className="kavon-eyebrow">HAVE SOMETHING IN MIND?</span><h2>Let’s make<br/><em>it happen.</em></h2><p>Share the vision, the occasion or simply the problem to solve. We’ll take it from there.</p><button type="button" onClick={()=>{setView("account");setNotice("Tell Kavon about the experience you have in mind.");}}>Tell us what you’re planning <span aria-hidden="true">↗</span></button><div className="kavon-contact-meta"><span>KAVON GROUP</span><span>GABORONE, BOTSWANA</span><span>WE ENVISION · WE CREATE · WE EXECUTE</span></div></div></section>
 </>}
 
     
-{view === "account" && <AccountWorkspace businessName={businessName.trim() || "Prospec Group"} currency={businessCurrency} customerUid={customerUid} orders={data.orders} discountClaims={data.discountClaims || []} receiptProfile={data.receiptProfile} accentColor={themeColor} secondaryColor={secondaryColor} highlightColor={highlightColor} availability={data.availability || "available"} onRetryOrder={retryCustomerOrder} customerName={customerName} setCustomerName={setCustomerName} email={email} whatsapp={whatsapp} setWhatsapp={setWhatsapp} setEmail={setEmail} online={online} syncStatus={cloudSyncStatus} announcement={data.announcement} announcementActive={announcementIsActive} specials={(data.specials || []).filter(special => { const offering = data.services.find(service => service.id === special.serviceId); return Boolean(offering?.active && (special.status === "Published" || special.status === "Scheduled") && (!special.startAt || Date.parse(special.startAt) <= specialClock) && (!special.endAt || Date.parse(special.endAt) >= specialClock)); }).map(special => ({ ...special, serviceName: data.services.find(service => service.id === special.serviceId)?.name || "Offering" }))} onNewRequest={openRequestForm} onBrowse={() => { setOrderFormOpen(false); setView("shop"); setNotice(""); }} onUpdateOrder={(orderId, update, message) => { commitData(current => ({ ...current, orders: current.orders.map(order => order.id === orderId ? update(order) : order) }), message); }} selectedServices={selectedPricing.map(({service,special,price,regularPrice})=>({id:service.id,name:service.name,price,custom:Boolean(service.custom),...(special?{regularPrice,specialPrice:price,specialId:special.id}:{})}))} onRemoveSelected={id=>{setSelectedServiceIds(current=>current.filter(value=>value!==id));setCustomSelections(current=>current.filter(item=>item.id!==id));}} onContinueRequest={openRequestForm} requestForm={orderFormOpen && (<section className="sd-account-request-form" id="service-order" aria-labelledby="sd-request-title"><div className="sd-request-modal-head"><div><span className="sd-kicker">CUSTOMER ACCOUNT / NEW REQUEST</span><h2 id="sd-request-title">Send a request</h2><p>Your requested date is reviewed before confirmation. No payment is taken here.</p></div><button type="button" className="sd-form-close" onClick={() => setOrderFormOpen(false)} aria-label="Close request form">×</button></div><form className="sd-order-form" onSubmit={submitOrder}>
+{view === "account" && <AccountWorkspace businessName={businessName.trim() || "Kavon Group"} currency={businessCurrency} customerUid={customerUid} orders={data.orders} discountClaims={data.discountClaims || []} receiptProfile={data.receiptProfile} accentColor={themeColor} secondaryColor={secondaryColor} highlightColor={highlightColor} availability={data.availability || "available"} onRetryOrder={retryCustomerOrder} customerName={customerName} setCustomerName={setCustomerName} email={email} whatsapp={whatsapp} setWhatsapp={setWhatsapp} setEmail={setEmail} online={online} syncStatus={cloudSyncStatus} announcement={data.announcement} announcementActive={announcementIsActive} specials={(data.specials || []).filter(special => { const offering = data.services.find(service => service.id === special.serviceId); return Boolean(offering?.active && (special.status === "Published" || special.status === "Scheduled") && (!special.startAt || Date.parse(special.startAt) <= specialClock) && (!special.endAt || Date.parse(special.endAt) >= specialClock)); }).map(special => ({ ...special, serviceName: data.services.find(service => service.id === special.serviceId)?.name || "Offering" }))} onNewRequest={openRequestForm} onBrowse={() => { setOrderFormOpen(false); setView("shop"); setNotice(""); }} onUpdateOrder={(orderId, update, message) => { commitData(current => ({ ...current, orders: current.orders.map(order => order.id === orderId ? update(order) : order) }), message); }} selectedServices={selectedPricing.map(({service,special,price,regularPrice})=>({id:service.id,name:service.name,price,custom:Boolean(service.custom),...(special?{regularPrice,specialPrice:price,specialId:special.id}:{})}))} onRemoveSelected={id=>{setSelectedServiceIds(current=>current.filter(value=>value!==id));setCustomSelections(current=>current.filter(item=>item.id!==id));}} onContinueRequest={openRequestForm} requestForm={orderFormOpen && (<section className="sd-account-request-form" id="service-order" aria-labelledby="sd-request-title"><div className="sd-request-modal-head"><div><span className="sd-kicker">CUSTOMER ACCOUNT / NEW REQUEST</span><h2 id="sd-request-title">Send a request</h2><p>Your requested date is reviewed before confirmation. No payment is taken here.</p></div><button type="button" className="sd-form-close" onClick={() => setOrderFormOpen(false)} aria-label="Close request form">×</button></div><form className="sd-order-form" onSubmit={submitOrder}>
 <div className="sd-request-progress" aria-label="Request steps"><span className={requestStep===1?"is-current":requestStep>1?"is-complete":""}>1 <b>Items</b></span><i/><span className={requestStep===2?"is-current":requestStep>2?"is-complete":""}>2 <b>Project</b></span><i/><span className={requestStep===3?"is-current":""}>3 <b>Contact</b></span></div>
 <div hidden={requestStep!==1} className="sd-request-step" aria-label="Choose products and services"><div className="sd-form-heading"><span>REQUEST DETAILS</span><strong>{selectedServices.length?selectedServices.map(service=>service.name).join(" + "):"Choose a product / service"}</strong>{selectedServices.length>0&&<b>{selectedServices.some(service=>service.custom)?"Quote required":money(selectedRequestTotal)} <small>{selectedServices.some(service=>service.custom)?"custom item included":"estimated total"}</small></b>}</div><div className="sd-catalogue-add"><label htmlFor="customer-catalogue-search">Find a product or service</label><div><input id="customer-catalogue-search" list="customer-catalogue-options" value={catalogueQuery} onChange={event=>setCatalogueQuery(event.target.value)} placeholder="Start typing a name…" autoComplete="off"/><datalist id="customer-catalogue-options">{activeServices.map(item=><option key={item.id} value={item.name}/>)}</datalist><button type="button" onClick={addCatalogueItem}>Add item</button></div><small>Choose from the business catalogue or add a custom request item.</small></div><div className="sd-enquiry-services"><div className="sd-enquiry-services-heading"><strong>Products / services</strong><span>{selectedServices.length} selected</span></div><p>Choose what you need. Open a department to browse its offerings.</p>{Object.entries(activeServices.reduce<Record<string, Service[]>>((groups, service) => { const key = service.industry?.trim() || "Other services"; (groups[key] ||= []).push(service); return groups; }, {})).map(([group, services], index) => <details className="sd-enquiry-category" key={group} open={index===0 || services.some(service=>selectedServiceIds.includes(service.id))}><summary><span>{group}</span><b>{services.filter(service=>selectedServiceIds.includes(service.id)).length ? `${services.filter(service=>selectedServiceIds.includes(service.id)).length} selected · ` : ""}${services.length} items</b></summary><div className="sd-enquiry-category-items">{services.map(service=><label key={service.id}><input type="checkbox" checked={selectedServiceIds.includes(service.id)} onChange={event=>{const next=event.target.checked?[...selectedServiceIds,service.id]:selectedServiceIds.filter(id=>id!==service.id);setSelectedServiceIds(next);setSelected(next[0]||null);}}/><span>{service.name}</span><strong>{(() => { const special=currentSpecialFor(service.id); return special?<><del>{catalogueMoney(special.regularPrice)}</del> <b>{catalogueMoney(special.specialPrice)}</b></>:service.custom?"Quote required":catalogueMoney(service.price); })()}</strong></label>)}</div></details>)}</div>{customSelections.length>0&&<div className="sd-custom-request-items"><strong>Custom items · price to be confirmed</strong>{customSelections.map(item=><div key={item.id}><span>{item.name}</span><button type="button" onClick={()=>{setCustomSelections(current=>current.filter(value=>value.id!==item.id));setSelectedServiceIds(current=>current.filter(id=>id!==item.id));}}>Remove</button></div>)}</div>}
 <div className="sd-request-step-actions"><button type="button" className="sd-button sd-outline" onClick={() => setOrderFormOpen(false)}>Cancel</button><button type="button" className="sd-button sd-primary" onClick={advanceRequestStep}>Continue to project details →</button></div>
@@ -1802,7 +1778,7 @@ return <main className="servicePreview serviceDemo" style={{ "--studio-accent": 
 
     {view === "login" && <section className="sd-admin sd-wrap"><div className="sd-admin-panel sd-admin-login-card" style={{maxWidth:480,margin:"clamp(28px,8vh,84px) auto",padding:24}}><span className="sd-kicker">PROSPEC GROUP / PRIVATE WORKSPACE</span><h1 style={{fontSize:"clamp(1.8rem,5vw,2.5rem)",margin:"8px 0"}}>Open your <em>workspace.</em></h1><p className="sd-admin-help">Enter your owner access word for the full Briefcase, or the assigned staff access number for Growth Desk.</p><form className="sd-admin-form" onSubmit={submitAdminLogin}><label>Access number or owner word<input type="password" inputMode="numeric" autoComplete="off" value={adminPassphrase} onChange={event=>setAdminPassphrase(event.target.value)} placeholder="Enter access details" required /></label><button className="sd-button sd-primary" type="submit">{adminLocked ? "Resume my Briefcase →" : "Continue →"}</button></form><p className="sd-admin-help" style={{marginTop:12}}>Growth Desk provides access to division catalogue, images, prices and customer announcements. The owner Briefcase retains full business controls.</p><button className="sd-button sd-outline" type="button" onClick={() => { setView("shop"); setNotice(""); }}>← Back to Store</button></div></section>}
 
-    {((view === "admin" && adminUnlocked) || (view === "growth" && growthUnlocked)) && <section className={"sd-admin sd-wrap" + (view === "growth" ? " sd-growth-workspace" : "")} data-admin-current={adminTab} data-store-section={storeSection}><div className="sd-os-heading"><div><span className="sd-kicker">PROSPEC GROUP / OWNER BRIEFCASE</span><small className="sd-owner-greeting">{ownerGreeting}</small><h1>Run Prospec. <em>One Briefcase.</em></h1><p><strong>{businessName.trim() || "Prospec Group"}</strong><span>Enquiries · Delivery · Customers · Finance</span></p></div><span className="sd-os-status" title={ownerCloudReady ? "Shared Prospec records are connected" : "This Briefcase is showing device-only preview records"}>{ownerCloudReady ? "LIVE WORKSPACE" : "LOCAL PREVIEW"}</span><div className="sd-growth-heading"><span className="sd-kicker">PROSPEC GROUP / GROWTH DESK</span><small className="sd-owner-greeting">{ownerGreeting}</small><h1>Marketing &amp; <em>Sales.</em></h1><p>Manage the customer-facing Store across all four divisions.</p><button className="sd-button sd-outline" type="button" onClick={() => { void fetch("/api/growth/session", { method: "DELETE" }); setGrowthUnlocked(false); setView("shop"); setNotice("Growth Desk signed out."); }}>Sign out</button></div></div>
+    {((view === "admin" && adminUnlocked) || (view === "growth" && growthUnlocked)) && <section className={"sd-admin sd-wrap" + (view === "growth" ? " sd-growth-workspace" : "")} data-admin-current={adminTab} data-store-section={storeSection}><div className="sd-os-heading"><div><span className="sd-kicker">PROSPEC GROUP / OWNER BRIEFCASE</span><small className="sd-owner-greeting">{ownerGreeting}</small><h1>Run Prospec. <em>One Briefcase.</em></h1><p><strong>{businessName.trim() || "Kavon Group"}</strong><span>Enquiries · Delivery · Customers · Finance</span></p></div><span className="sd-os-status" title={ownerCloudReady ? "Shared Prospec records are connected" : "This Briefcase is showing device-only preview records"}>{ownerCloudReady ? "LIVE WORKSPACE" : "LOCAL PREVIEW"}</span><div className="sd-growth-heading"><span className="sd-kicker">PROSPEC GROUP / GROWTH DESK</span><small className="sd-owner-greeting">{ownerGreeting}</small><h1>Marketing &amp; <em>Sales.</em></h1><p>Manage the customer-facing Store across all four divisions.</p><button className="sd-button sd-outline" type="button" onClick={() => { void fetch("/api/growth/session", { method: "DELETE" }); setGrowthUnlocked(false); setView("shop"); setNotice("Growth Desk signed out."); }}>Sign out</button></div></div>
 <div className="sd-division-switcher" aria-label="Owner workspace division">
   <div className="sd-division-switcher-heading"><span className="sd-kicker">WORKING DIVISION</span><button type="button" className={selectedDivision === "All" ? "is-selected" : ""} aria-pressed={selectedDivision === "All"} onClick={() => setSelectedDivision("All")}>All divisions</button></div>
   <div className="sd-division-rail">{prospecDivisions.map(division => <button type="button" key={division.name} className={selectedDivision === division.name ? "is-selected" : ""} aria-pressed={selectedDivision === division.name} onClick={() => setSelectedDivision(division.name)}><strong>{division.name.toUpperCase()}</strong><span>{division.subtitle}</span></button>)}</div>
@@ -1827,7 +1803,7 @@ return <main className="servicePreview serviceDemo" style={{ "--studio-accent": 
     <small>Example: Metsi Wellness. Use a real or fictional name. Your Store, Account and Briefcase rebrand together instantly.</small>
     
   </div>
-  <div className="sd-business-identity-preview" style={{borderColor:themeColor}}><span className="sd-kicker">LIVE BUSINESS IDENTITY</span><strong>{businessName.trim() || "Prospec Group"}</strong><small>Store · Account · Briefcase</small><button type="button" className="sd-small-button" onClick={openBusinessSetup}>Edit business setup ↗</button></div>
+  <div className="sd-business-identity-preview" style={{borderColor:themeColor}}><span className="sd-kicker">LIVE BUSINESS IDENTITY</span><strong>{businessName.trim() || "Kavon Group"}</strong><small>Store · Account · Briefcase</small><button type="button" className="sd-small-button" onClick={openBusinessSetup}>Edit business setup ↗</button></div>
   <div className="sd-business-share"><div><span className="sd-kicker">SHARE YOUR BUSINESS EXAMPLE</span><p>Share this exact Store, Account and Briefcase setup. Visitors get their own browser-local copy; your customer records and owner notes are never included.</p></div><button type="button" className="sd-button sd-outline" onClick={shareBusinessExample}>Generate share link ↗</button>{shareLink && <label>Share link<input readOnly value={shareLink} onFocus={event=>event.currentTarget.select()} aria-label="Business example share link" /></label>}</div>
 </section>
 <div className="sd-theme-control sd-palette-control" data-admin-tab="store" aria-label="Business brand colours"><div><strong>Brand palette · {brandColors.length} of 3 colours</strong><small>One to three brand colours shared by Store, Account, Briefcase and receipts.</small></div><div className="sd-admin-palette-swatches">{brandColorOptions.map(option => <button key={option.color} type="button" className={brandColors.includes(option.color) ? "is-selected" : ""} style={{ "--swatch": option.color } as React.CSSProperties} aria-label={option.label} aria-pressed={brandColors.includes(option.color)} onClick={() => toggleBrandColor(option.color)}>{brandColors.includes(option.color) ? "✓" : "+"}</button>)}<label title="Choose a custom brand colour"><input type="color" value={customBrandColor} onChange={event=>setCustomBrandColor(event.target.value)} aria-label="Custom brand colour"/><button type="button" onClick={addCustomBrandColor}>Add</button></label></div></div></div><div className="sd-stats sd-pulse-metrics" id="admin-today" data-admin-tab="today">
@@ -1837,7 +1813,7 @@ return <main className="servicePreview serviceDemo" style={{ "--studio-accent": 
  <article><span>Payments received</span><strong>{money(paidTotal)}</strong><small>{ownerCloudReady ? "Owner-recorded amounts" : "Preview payment records"}</small><i aria-hidden="true">↗</i></article>
  </div>
  <section className="sd-admin-panel sd-today-notifications" data-admin-tab="today" aria-labelledby="sd-notifications-title"><div className="sd-panel-head"><div><span className="sd-kicker">OWNER NOTIFICATIONS</span><h3 id="sd-notifications-title">What needs your attention</h3></div><span className="sd-local-pill">{statusCounts["New request"]||0} TO REVIEW</span></div><div className="sd-notification-list">{divisionOrders.filter(order=>order.status==="New request").slice(0,5).map(order=><article key={order.id}><span className="sd-notification-dot"/><div><strong>New request · {order.customerName}</strong><small>{order.serviceName}</small></div><button type="button" onClick={()=>setAdminTab("work")}>Review →</button></article>)}{(statusCounts["New request"]||0)===0&&<p className="sd-admin-empty">All clear. New requests will appear here.</p>}</div></section><section className="sd-business-pulse" data-admin-tab="today" aria-labelledby="sd-business-pulse-title">
-  <div className="sd-business-pulse-head"><div><span className="sd-kicker">{ownerCloudReady ? "REQUEST PIPELINE / SHARED WORKSPACE" : "REQUEST PIPELINE / LOCAL PREVIEW"}</span><h3 id="sd-business-pulse-title">Enquiry &amp; job pipeline</h3><p>{ownerCloudReady ? "Request status is based on the customer records in your shared Prospec workspace." : "Request status is based on preview records saved in this browser."}</p></div><span className="sd-pulse-total">{divisionOrders.length} {divisionOrders.length===1?"request":"requests"}</span></div>
+  <div className="sd-business-pulse-head"><div><span className="sd-kicker">{ownerCloudReady ? "REQUEST PIPELINE / SHARED WORKSPACE" : "REQUEST PIPELINE / LOCAL PREVIEW"}</span><h3 id="sd-business-pulse-title">Enquiry &amp; job pipeline</h3><p>{ownerCloudReady ? "Request status is based on the customer records in your shared Kavon workspace." : "Request status is based on preview records saved in this browser."}</p></div><span className="sd-pulse-total">{divisionOrders.length} {divisionOrders.length===1?"request":"requests"}</span></div>
   <div className="sd-status-breakdown" role="list" aria-label="Requests by status">
    {([{label:"New",key:"New request",tone:"new"},{label:"Reviewing",key:"Reviewing",tone:"review"},{label:"Accepted",key:"Accepted",tone:"accepted"},{label:"In progress",key:"In progress",tone:"progress"},{label:"Completed",key:"Completed",tone:"complete"},{label:"Declined",key:"Declined",tone:"declined"}] as const).map(item=>{const count=statusCounts[item.key]||0;const ratio=divisionOrders.length?count/divisionOrders.length*100:0;return <div className="sd-status-row" role="listitem" key={item.key}><div><span className={"sd-status-mark is-"+item.tone}/><b>{item.label}</b></div><div className="sd-status-track" aria-label={item.label+" requests: "+count}><span className={"is-"+item.tone} style={{width:ratio+"%"}}/></div><strong>{count}</strong></div>;})}
   </div>
@@ -1914,7 +1890,7 @@ return <main className="servicePreview serviceDemo" style={{ "--studio-accent": 
 <p className="sd-admin-help">{Number(specialRegularPrice)>0&&Number(specialPrice)>0&&Number(specialPrice)<Number(specialRegularPrice)?`Customer saves ${money(Number(specialRegularPrice)-Number(specialPrice))} · ${Math.round((Number(specialRegularPrice)-Number(specialPrice))/Number(specialRegularPrice)*100)}%`: "Enter a lower special price to calculate customer savings."}</p><div className="sd-form-two"><button className="sd-button sd-primary" type="submit">{specialEditingId?"Save special":"Create special draft"}</button><button className="sd-button sd-outline" type="button" onClick={()=>{setSpecialEditingId(null);setSpecialServiceId("");setSpecialRegularPrice("");setSpecialPrice("");setSpecialStartAt("");setSpecialEndAt("");}}>Clear form</button></div></form>
 <div className="prospec-special-list">{(data.specials||[]).filter(item=>selectedDivision==="All"||item.division===selectedDivision).map(item=>{const service=data.services.find(entry=>entry.id===item.serviceId);const now=specialClock;const lifecycle=item.status==="Archived"?"Archived":item.status==="Paused"?"Paused":item.status==="Draft"?"Draft":item.startAt&&new Date(item.startAt).getTime()>now?"Scheduled":item.endAt&&new Date(item.endAt).getTime()<now?"Expired":"Published";const active=(item.status==="Published"||item.status==="Scheduled")&&(!item.startAt||new Date(item.startAt).getTime()<=now)&&(!item.endAt||new Date(item.endAt).getTime()>=now)&&Boolean(service?.active);const savings=item.regularPrice-item.specialPrice;return <article key={item.id}><div className="prospec-special-list-head"><div><strong>{service?.name||"Offering removed"}</strong><span>{item.division} · {lifecycle}</span></div><b>{money(item.specialPrice)} <del>{money(item.regularPrice)}</del></b></div><p>Save {money(savings)} · {Math.round(savings/item.regularPrice*100)}%{item.startAt?" · Starts "+new Date(item.startAt).toLocaleString():""}{item.endAt?" · Expires "+new Date(item.endAt).toLocaleString():""}</p><div className="prospec-special-actions"><button type="button" onClick={()=>{setSpecialEditingId(item.id);setSpecialServiceId(item.serviceId);setSpecialRegularPrice(String(item.regularPrice));setSpecialPrice(String(item.specialPrice));setSpecialStartAt(item.startAt?new Date(Date.parse(item.startAt)-new Date(item.startAt).getTimezoneOffset()*60000).toISOString().slice(0,16):"");setSpecialEndAt(item.endAt?new Date(Date.parse(item.endAt)-new Date(item.endAt).getTimezoneOffset()*60000).toISOString().slice(0,16):"");document.getElementById("admin-special-tools")?.scrollIntoView({behavior:"smooth"});}}>Edit</button>{!["Archived","Paused"].includes(item.status)&&<button type="button" onClick={()=>commitData(current=>({...current,specials:(current.specials||[]).map(entry=>entry.id===item.id?{...entry,status:"Paused" as const,updatedAt:new Date().toISOString()}:entry)}),"Special paused.")}>Pause</button>}{item.status==="Paused"&&<button type="button" onClick={()=>commitData(current=>({...current,specials:(current.specials||[]).map(entry=>entry.id===item.id?{...entry,status:"Published" as const,updatedAt:new Date().toISOString()}:entry)}),"Special resumed.")}>Resume</button>}<button type="button" onClick={()=>commitData(current=>({...current,specials:(current.specials||[]).map(entry=>entry.id===item.id?{...entry,status:"Archived" as const,updatedAt:new Date().toISOString()}:entry)}),"Special archived.")}>Archive</button>{item.status==="Draft"&&<button type="button" onClick={()=>commitData(current=>({...current,specials:(current.specials||[]).map(entry=>entry.id===item.id?{...entry,status:entry.startAt&&new Date(entry.startAt).getTime()>Date.now()?"Scheduled" as const:"Published" as const,updatedAt:new Date().toISOString()}:entry)}),"Special published or scheduled.")}>{item.startAt&&new Date(item.startAt).getTime()>Date.now()?"Schedule":"Publish"}</button>}<button type="button" className="sd-danger" onClick={()=>setPendingConfirm({kind:"delete-special",specialId:item.id,specialName:service?.name||"this special"})}>Delete</button></div><div className={"prospec-special-preview"+(active?" is-live":"")}><span>{active?"ACTIVE IN STORE":"PREVIEW ONLY · "+lifecycle.toUpperCase()}</span><strong>{money(item.specialPrice)}</strong><del>{money(item.regularPrice)}</del><small>Save {money(savings)} ({Math.round(savings/item.regularPrice*100)}%)</small></div></article>})}{!(data.specials||[]).length&&<p className="sd-admin-empty">No specials yet. Create a draft for a published offering.</p>}</div>{storeSaveFeedback&&<p className={"sd-store-save-feedback is-"+storeSaveFeedback.tone} role="status">{storeSaveFeedback.message}</p>}</section>}
 <section className="sd-admin-panel sd-showcase-preview" data-admin-tab="store" aria-live="polite">
-  <div className="sd-panel-head"><div><span className="sd-kicker"><span aria-hidden="true">🏪</span> LIVE STOREFRONT / SHOWCASE</span><h2>{businessName.trim() || "Prospec Group"}</h2></div><span className="sd-local-pill">{ownerCloudReady ? "LIVE STORE DATA" : "LOCAL PREVIEW"}</span></div>
+  <div className="sd-panel-head"><div><span className="sd-kicker"><span aria-hidden="true">🏪</span> LIVE STOREFRONT / SHOWCASE</span><h2>{businessName.trim() || "Kavon Group"}</h2></div><span className="sd-local-pill">{ownerCloudReady ? "LIVE STORE DATA" : "LOCAL PREVIEW"}</span></div>
   <div className="sd-showcase-preview-head"><div><span>YOUR BUSINESS / CUSTOMER VIEW</span><strong>What customers see</strong><p>Your selected colour, business name and currently visible products / services.</p></div><button className="sd-small-button" type="button" onClick={() => { setView("shop"); window.scrollTo({top:0,behavior:"smooth"}); }}>Open full Store ↗</button></div>
   <StoreAnnouncementSlot active={announcementIsActive && Boolean(data.announcement.trim() || data.announcementImage)} message={data.announcement} image={data.announcementImage} preview />
   <div className="sd-showcase-preview-grid">{adminActiveServices.length ? adminActiveServices.map((service,index)=><article key={service.id}><div className="sd-showcase-preview-media sd-service-media">{service.media&&service.mediaType==="video"?<StoreVideoPreview src={service.media} />:service.media?<img src={service.media} alt={service.name+" preview"} loading="lazy"/>:<div className="sd-showcase-media-fallback"><span>{serviceEmoji(service.name)}</span></div>}<span className="sd-service-emoji" aria-hidden="true">{serviceEmoji(service.name)}</span></div><div className="sd-showcase-preview-copy"><span className="sd-showcase-preview-index">0{index+1}</span><strong>{service.name}</strong><b>{money(service.price)}</b><p>{service.description || "An item from this business."}</p></div></article>) : <p className="sd-admin-empty">No visible products or services yet. Add one below to populate the Store preview.</p>}</div>
@@ -1928,7 +1904,7 @@ return <main className="servicePreview serviceDemo" style={{ "--studio-accent": 
 <label className="sd-admin-label">Announcement<textarea rows={4} value={announcementDraft} onChange={event => setAnnouncementDraft(event.target.value)} maxLength={180} placeholder="Example: 15% off all bookings made before 30 November…" /><small className="sd-copy-limit">{announcementDraft.length}/180 characters · Keep the offer clear and concise.</small></label><AnnouncementImagePicker value={announcementImageDraft} online={online} adminOnly onChange={setAnnouncementImageDraft} onUploadingChange={setAnnouncementImageUploading} /><label className="sd-check sd-announcement-toggle"><input type="checkbox" checked={announcementEnabledDraft} onChange={event => { const enabled = event.target.checked; setAnnouncementEnabledDraft(enabled); commitData(current => ({ ...current, announcementActive: enabled }), enabled ? "Announcement switched on in the preview Store." : "Announcement switched off in the preview Store."); }} /><span><strong>Show announcement in Store</strong><small>{announcementEnabledDraft ? "Visible to customers" : "Hidden from customers"}</small></span></label><button className="sd-button sd-primary" disabled={announcementImageUploading} onClick={() => { const announcement = announcementDraft.trim(); const announcementImage = announcementImageDraft.trim(); if (announcementImage) { try { const parsed = new URL(announcementImage); if (parsed.protocol !== "https:" && parsed.protocol !== "http:") throw new Error("Unsupported protocol"); } catch { setNotice("Enter a valid image URL or upload the thumbnail before publishing."); return; } } const announcementActivity = announcementImage !== data.announcementImage ? "Announcement image changed" : announcementEnabledDraft && (announcement || announcementImage) ? "Announcement published" : "Announcement content updated";
 if (commitData(current => ({ ...current, announcement, announcementActive: announcementEnabledDraft, announcementImage }), announcementActivity)) { setAnnouncementDraft(announcement); setAnnouncementImageDraft(announcementImage); setStoreSaveFeedback(ownerCloudReady ? { tone: "saving", message: "Announcement saved on this device. Confirming the shared Store update…" } : { tone: "local", message: "Announcement saved on this device only. Connect the shared Store to publish it to customers." }); } }}>{announcementImageUploading ? "Uploading thumbnail…" : "Save announcement"}</button>{storeSaveFeedback && <p className={"sd-store-save-feedback is-" + storeSaveFeedback.tone} role={storeSaveFeedback.tone === "error" ? "alert" : "status"} aria-live="polite">{storeSaveFeedback.message}</p>}
 </details></div>
-<div className="sd-panel-head sd-request-head" id="admin-requests-tools"><div><span className="sd-kicker">03 / INCOMING WORK</span><h2>Customer requests</h2></div></div>{divisionOrders.length === 0 ? <div className="sd-admin-empty">No requests yet. Submit a customer request from the Store to see it appear here.</div> : <div className="sd-admin-orders">{divisionOrders.map(order => <article key={order.id}><div className="sd-admin-order-top"><strong>{order.serviceName} · {order.quoteRequired && !order.quotedPrice ? (order.price > 0 ? "Listed subtotal " + money(order.price) + " · quote pending" : "Quote pending") : money(order.price)} {order.isTest && <span className="sd-test-label">TEST</span>}</strong><span>{order.id}</span></div><p>{order.customerName} · {order.email}{order.whatsapp ? " · WhatsApp " + order.whatsapp : ""}</p><p>Requested date: <b>{order.dueDate}</b></p>{order.serviceItems?.some(item => item.specialId) && <p className="prospec-order-special-snapshot"><strong>Special price snapshot:</strong> {order.serviceItems.filter(item=>item.specialId).map(item=>`${item.name}: ${money(item.regularPrice || item.price)} → ${money(item.specialPrice || item.price)} · ${item.specialId}`).join(" · ")}</p>}{order.serviceItems?.some(item => item.price === 0) && !order.quotedPrice && <div className="sd-admin-quote"><strong>Custom product / service · quote needed</strong><label>Total quote ({businessCurrency})<input type="number" min="0.01" step="0.01" value={quoteDrafts[order.id] || ""} onChange={event => setQuoteDrafts(current => ({ ...current, [order.id]: event.target.value }))} placeholder="Enter the full request total"/></label><button type="button" className="sd-small-button" onClick={() => sendCustomQuote(order.id)}>Send quote to Customer Account →</button></div>}{order.quotedPrice && <p><strong>Business quote:</strong> {money(order.quotedPrice)} · sent to customer</p>}<p>Payment: <b>{order.paymentStatus || "Unpaid"}</b> · {money(order.paidAmount || 0)} recorded · {money(Math.max(0,order.price-(order.paidAmount||0)))} due</p>{order.paymentRecords?.length ? <div className="sd-payment-history"><strong>Payment history · {order.paymentRecords.length} {order.paymentRecords.length === 1 ? "record" : "records"}</strong>{order.paymentRecords.map(payment => <p key={payment.id}>{money(payment.amount)} · {new Date(payment.recordedAt).toLocaleString("en-BW", { timeZone: "Africa/Gaborone" })} · {payment.receiptNo}</p>)}</div> : order.paidAmount ? <p className="sd-admin-help">Legacy recorded balance; individual payment entries were not captured for this earlier record.</p> : null}{order.discountAmount ? <p>Discount: <b>{money(order.discountAmount)} off · {order.discountCode}</b> (regular {money(order.originalPrice || order.price + order.discountAmount)})</p> : null}{order.brief && <p>{order.brief}</p>}<div className="sd-order-admin-actions">{Math.max(0, order.price - (order.paidAmount || 0)) > 0 && <label className="sd-payment-entry">{ownerCloudReady ? "Record manual payment" : "Record preview payment"}<span><input type="number" min="0.01" max={Math.max(0, order.price - (order.paidAmount || 0))} step="0.01" value={paymentDrafts[order.id] ?? String(Math.max(0, order.price - (order.paidAmount || 0)))} onChange={event=>setPaymentDrafts(current=>({...current,[order.id]:event.target.value}))} aria-label={"Payment amount for "+order.serviceName}/><button className="sd-small-button" type="button" onClick={()=>recordPreviewPayment(order.id,Number(paymentDrafts[order.id] ?? Math.max(0, order.price - (order.paidAmount || 0))))}>Record amount</button></span></label>}<label>Request status<select value={order.status} onChange={event => updateOrder(order.id, event.target.value)}><option>New request</option><option>Reviewing</option><option>Accepted</option><option>In progress</option><option>Completed</option><option>Declined</option></select></label></div><ReceiptDocument businessName={businessName.trim() || "Prospec Group"} currency={businessCurrency} accentColor={themeColor} receiptProfile={data.receiptProfile} order={order}/><div className="sd-admin-thread"><strong>Customer conversation · {(order.messages || []).length} messages</strong>{(order.messages || []).map(message => <div className={"sd-admin-thread-message is-" + message.from} key={message.id}><b>{message.from === "customer" ? "Customer" : "Studio / Admin"}</b><small>{new Date(message.createdAt).toLocaleString()}</small>{message.text && <p>{message.text}</p>}{message.attachment && <a href={message.attachment.url} target="_blank" rel="noreferrer">↗ {message.attachment.name}</a>}</div>)}<form onSubmit={event => { event.preventDefault(); replyToOrder(order.id); }}><label>Reply to customer<textarea rows={2} value={adminReplyDrafts[order.id] || ""} onChange={event => setAdminReplyDrafts(current => ({ ...current, [order.id]: event.target.value }))} placeholder="Write a project update or question…" maxLength={1200}/></label><button className="sd-small-button" type="submit" disabled={!(adminReplyDrafts[order.id] || "").trim()}>Send reply to customer →</button></form></div></article>)}</div>}</section></div><section className="sd-admin-panel sd-capacity-reference" data-admin-tab="insights">
+<div className="sd-panel-head sd-request-head" id="admin-requests-tools"><div><span className="sd-kicker">03 / INCOMING WORK</span><h2>Customer requests</h2></div></div>{divisionOrders.length === 0 ? <div className="sd-admin-empty">No requests yet. Submit a customer request from the Store to see it appear here.</div> : <div className="sd-admin-orders">{divisionOrders.map(order => <article key={order.id}><div className="sd-admin-order-top"><strong>{order.serviceName} · {order.quoteRequired && !order.quotedPrice ? (order.price > 0 ? "Listed subtotal " + money(order.price) + " · quote pending" : "Quote pending") : money(order.price)} {order.isTest && <span className="sd-test-label">TEST</span>}</strong><span>{order.id}</span></div><p>{order.customerName} · {order.email}{order.whatsapp ? " · WhatsApp " + order.whatsapp : ""}</p><p>Requested date: <b>{order.dueDate}</b></p>{order.serviceItems?.some(item => item.specialId) && <p className="prospec-order-special-snapshot"><strong>Special price snapshot:</strong> {order.serviceItems.filter(item=>item.specialId).map(item=>`${item.name}: ${money(item.regularPrice || item.price)} → ${money(item.specialPrice || item.price)} · ${item.specialId}`).join(" · ")}</p>}{order.serviceItems?.some(item => item.price === 0) && !order.quotedPrice && <div className="sd-admin-quote"><strong>Custom product / service · quote needed</strong><label>Total quote ({businessCurrency})<input type="number" min="0.01" step="0.01" value={quoteDrafts[order.id] || ""} onChange={event => setQuoteDrafts(current => ({ ...current, [order.id]: event.target.value }))} placeholder="Enter the full request total"/></label><button type="button" className="sd-small-button" onClick={() => sendCustomQuote(order.id)}>Send quote to Customer Account →</button></div>}{order.quotedPrice && <p><strong>Business quote:</strong> {money(order.quotedPrice)} · sent to customer</p>}<p>Payment: <b>{order.paymentStatus || "Unpaid"}</b> · {money(order.paidAmount || 0)} recorded · {money(Math.max(0,order.price-(order.paidAmount||0)))} due</p>{order.paymentRecords?.length ? <div className="sd-payment-history"><strong>Payment history · {order.paymentRecords.length} {order.paymentRecords.length === 1 ? "record" : "records"}</strong>{order.paymentRecords.map(payment => <p key={payment.id}>{money(payment.amount)} · {new Date(payment.recordedAt).toLocaleString("en-BW", { timeZone: "Africa/Gaborone" })} · {payment.receiptNo}</p>)}</div> : order.paidAmount ? <p className="sd-admin-help">Legacy recorded balance; individual payment entries were not captured for this earlier record.</p> : null}{order.discountAmount ? <p>Discount: <b>{money(order.discountAmount)} off · {order.discountCode}</b> (regular {money(order.originalPrice || order.price + order.discountAmount)})</p> : null}{order.brief && <p>{order.brief}</p>}<div className="sd-order-admin-actions">{Math.max(0, order.price - (order.paidAmount || 0)) > 0 && <label className="sd-payment-entry">{ownerCloudReady ? "Record manual payment" : "Record preview payment"}<span><input type="number" min="0.01" max={Math.max(0, order.price - (order.paidAmount || 0))} step="0.01" value={paymentDrafts[order.id] ?? String(Math.max(0, order.price - (order.paidAmount || 0)))} onChange={event=>setPaymentDrafts(current=>({...current,[order.id]:event.target.value}))} aria-label={"Payment amount for "+order.serviceName}/><button className="sd-small-button" type="button" onClick={()=>recordPreviewPayment(order.id,Number(paymentDrafts[order.id] ?? Math.max(0, order.price - (order.paidAmount || 0))))}>Record amount</button></span></label>}<label>Request status<select value={order.status} onChange={event => updateOrder(order.id, event.target.value)}><option>New request</option><option>Reviewing</option><option>Accepted</option><option>In progress</option><option>Completed</option><option>Declined</option></select></label></div><ReceiptDocument businessName={businessName.trim() || "Kavon Group"} currency={businessCurrency} accentColor={themeColor} receiptProfile={data.receiptProfile} order={order}/><div className="sd-admin-thread"><strong>Customer conversation · {(order.messages || []).length} messages</strong>{(order.messages || []).map(message => <div className={"sd-admin-thread-message is-" + message.from} key={message.id}><b>{message.from === "customer" ? "Customer" : "Studio / Admin"}</b><small>{new Date(message.createdAt).toLocaleString()}</small>{message.text && <p>{message.text}</p>}{message.attachment && <a href={message.attachment.url} target="_blank" rel="noreferrer">↗ {message.attachment.name}</a>}</div>)}<form onSubmit={event => { event.preventDefault(); replyToOrder(order.id); }}><label>Reply to customer<textarea rows={2} value={adminReplyDrafts[order.id] || ""} onChange={event => setAdminReplyDrafts(current => ({ ...current, [order.id]: event.target.value }))} placeholder="Write a project update or question…" maxLength={1200}/></label><button className="sd-small-button" type="submit" disabled={!(adminReplyDrafts[order.id] || "").trim()}>Send reply to customer →</button></form></div></article>)}</div>}</section></div><section className="sd-admin-panel sd-capacity-reference" data-admin-tab="insights">
   <div className="sd-panel-head"><div><span className="sd-kicker">APP ACTIVITY / LOCAL ANALYTICS</span><h2>Work happening behind the scenes</h2></div><span className="sd-local-pill">THIS BROWSER</span></div>
   <p className="sd-admin-help">Store visits, product / service selections and account opens are recorded in this browser. Enquiry totals come from the shared workspace when connected. These are activity signals—not proof that a sale has happened.</p>
   <div className="sd-capacity-grid sd-local-activity-grid">
@@ -1948,7 +1924,7 @@ if (commitData(current => ({ ...current, announcement, announcementActive: annou
   </div>
   <p className="sd-admin-help sd-local-analytics-boundary">Important boundary: visitors using another phone, browser or device do not appear in this local count. Shared visitor analytics and Firebase telemetry are not connected; customer requests and owner-managed Store records sync separately through Firestore.</p>
   </details>
-</section><section className="sd-admin-panel sd-owner-notes" id="admin-notes" data-admin-tab="notes"><div className="sd-panel-head"><div><span className="sd-kicker">PRIVATE BRIEFCASE / NOTES</span><h2>My Notes</h2></div><span className="sd-local-pill">THIS DEVICE</span></div><p className="sd-admin-help">Capture priorities, decisions, reminders and ideas for the business. Notes are private to this browser profile in this preview; they are not synced or encrypted as an owner account.</p><label className="sd-admin-label" htmlFor="owner-notes">Working notes</label><textarea id="owner-notes" rows={8} maxLength={12000} value={ownerNotes} onChange={event => setOwnerNotes(event.target.value)} placeholder="Today’s priorities…&#10;Decisions to revisit…&#10;Ideas to develop…" /><div className="sd-notes-meta"><span>{ownerNotes.length.toLocaleString()} / 12,000 characters</span><span>{notesReady ? "Auto-saves on this device" : "Loading notes…"}</span></div></section><div className="sd-admin-footer"><button className="sd-button sd-outline" onClick={() => setPendingConfirm({ kind: "reset-preview" })}>Reset preview data</button><p>{ownerCloudReady ? "Customer and Store records are connected to the shared Prospec workspace. Notes and activity counts remain on this device." : "Preview only · records on this screen are saved in this browser and are not shared."}</p></div></section>}
+</section><section className="sd-admin-panel sd-owner-notes" id="admin-notes" data-admin-tab="notes"><div className="sd-panel-head"><div><span className="sd-kicker">PRIVATE BRIEFCASE / NOTES</span><h2>My Notes</h2></div><span className="sd-local-pill">THIS DEVICE</span></div><p className="sd-admin-help">Capture priorities, decisions, reminders and ideas for the business. Notes are private to this browser profile in this preview; they are not synced or encrypted as an owner account.</p><label className="sd-admin-label" htmlFor="owner-notes">Working notes</label><textarea id="owner-notes" rows={8} maxLength={12000} value={ownerNotes} onChange={event => setOwnerNotes(event.target.value)} placeholder="Today’s priorities…&#10;Decisions to revisit…&#10;Ideas to develop…" /><div className="sd-notes-meta"><span>{ownerNotes.length.toLocaleString()} / 12,000 characters</span><span>{notesReady ? "Auto-saves on this device" : "Loading notes…"}</span></div></section><div className="sd-admin-footer"><button className="sd-button sd-outline" onClick={() => setPendingConfirm({ kind: "reset-preview" })}>Reset preview data</button><p>{ownerCloudReady ? "Customer and Store records are connected to the shared Kavon workspace. Notes and activity counts remain on this device." : "Preview only · records on this screen are saved in this browser and are not shared."}</p></div></section>}
 
 
 
