@@ -11,11 +11,11 @@
   "background_color": "#f4f1e9",
   "theme_color": "#172820",
   "icons": [
-    { "src": "/kavon-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "/kavonlogo.png", "sizes": "any", "type": "image/png", "purpose": "any maskable" }
   ],
   "shortcuts": [
-    { "name": "Explore services", "short_name": "Services", "description": "Explore Kavon event and experience services", "url": "/#services", "icons": [{ "src": "/kavon-mark.svg", "sizes": "any", "type": "image/svg+xml" }] },
-    { "name": "My account", "short_name": "Account", "description": "Review your Kavon enquiries", "url": "/?view=account", "icons": [{ "src": "/kavon-mark.svg", "sizes": "any", "type": "image/svg+xml" }] },
-    { "name": "Owner Briefcase", "short_name": "Briefcase", "description": "Open the private Kavon workspace", "url": "/#admin", "icons": [{ "src": "/kavon-mark.svg", "sizes": "any", "type": "image/svg+xml" }] }
+    { "name": "Explore services", "short_name": "Services", "description": "Explore Kavon event and experience services", "url": "/#services", "icons": [{ "src": "/kavonlogo.png", "sizes": "any", "type": "image/png" }] },
+    { "name": "My account", "short_name": "Account", "description": "Review your Kavon enquiries", "url": "/?view=account", "icons": [{ "src": "/kavonlogo.png", "sizes": "any", "type": "image/png" }] },
+    { "name": "Owner Briefcase", "short_name": "Briefcase", "description": "Open the private Kavon workspace", "url": "/#admin", "icons": [{ "src": "/kavonlogo.png", "sizes": "any", "type": "image/png" }] }
   ]
 }
