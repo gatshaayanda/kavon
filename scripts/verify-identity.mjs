@@ -58,10 +58,10 @@ if (!pwaRegister.includes("installPromptRef.current = prompt;") || !pwaRegister.
 if (!installCss.includes(".i13-install-card.is-collapsed")) failures.push("PWA install: collapsed compact presentation styles missing");
 if (!page.includes('const STORAGE_KEY = "kavon:service-preview:v1"')) failures.push("application storage namespace not isolated for Kavon");
 if (!page.includes("kavonCatalogue") || !page.includes("Quote on request")) failures.push("Kavon catalogue and unpriced enquiry labels missing");
-if (!catalogueSeed.includes('KAVON_CATALOGUE_SEED_VERSION = "kavon-events-v1"')) failures.push("catalogue seed: versioned Kavon event catalogue missing");
-if ((catalogueSeed.match(/active:true,custom:true/g) || []).length < 15) failures.push("catalogue seed: expected a populated enquiry-led service collection");
+if (!catalogueSeed.includes('KAVON_CATALOGUE_SEED_VERSION = "kavon-works-v1"')) failures.push("catalogue seed: versioned Kavon event catalogue missing");
+if ((catalogueSeed.match(/active:true,custom:true/g) || []).length !== 7) failures.push("catalogue seed: expected the seven approved THE WORKS Kavon starter services");
 if (!workspaceApi.includes("owner && storefront.data()?.catalogueSeedVersion !== KAVON_CATALOGUE_SEED_VERSION")) failures.push("catalogue seed: owner-only one-time Firestore migration missing");
-if (!workspaceApi.includes("await storefrontRef.set(seededStorefront)")) failures.push("catalogue seed: Firestore migration does not replace inherited storefront data");
+if (!workspaceApi.includes("await storefrontRef.set({")) failures.push("catalogue seed: Firestore migration does not replace inherited storefront data");
 if (!page.includes('fetch("/api/admin/session"')) failures.push("owner login is not server validated");
 function walk(dir) {
   for (const entry of fs.readdirSync(dir,{withFileTypes:true})) {
