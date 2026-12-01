@@ -209,10 +209,10 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
     }
   }
 
-  const availabilityLabel = availability === "available" ? "Business available" : availability === "limited" ? "Limited availability" : "Currently unavailable";
+  const availabilityLabel = availability === "available" ? "Kavon is available" : availability === "limited" ? "Limited availability" : "Kavon is currently unavailable";
   const availabilityColor = availability === "available" ? "#16866a" : availability === "limited" ? "#b7791f" : "#c04444";
   const customerGreeting = customerName?.trim() || currentOrder?.customerName || "there";
-  const careMessage = !currentOrder ? "Your next request will appear here once you send it." : ["New request", "Received"].includes(currentOrder.status) ? "We've received your request. The business will review it and keep you updated." : ["Completed", "Declined", "Cancelled"].includes(currentOrder.status) ? "This request has reached its latest status. You can open the details whenever you need them." : "Your request is with the business. We'll let you know when there's an update.";
+  const careMessage = !currentOrder ? "Your next request will appear here once you send it." : ["New request", "Received"].includes(currentOrder.status) ? "We've received your request. The Kavon team will review it and keep you updated." : ["Completed", "Declined", "Cancelled"].includes(currentOrder.status) ? "This request has reached its latest status. You can open the details whenever you need them." : "Your request is with the Kavon team. We'll let you know when there's an update.";
   const lastBusinessUpdate = currentOrder ? [...(currentOrder.messages || [])].filter(message => message.from === "studio").sort((a,b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0]?.createdAt || currentOrder.statusUpdatedAt : undefined;
   const formatShortDate = (value: string) => { try { return new Date(value).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch { return value; } };
   const timeAgo = (value: string) => { const minutes = Math.max(0, Math.floor((clockNow - new Date(value).getTime()) / 60000)); if (!Number.isFinite(minutes)) return formatShortDate(value); if (minutes < 1) return "just now"; if (minutes < 60) return minutes + " min ago"; const hours = Math.floor(minutes / 60); if (hours < 24) return hours + (hours === 1 ? " hour ago" : " hours ago"); const days = Math.floor(hours / 24); return days + (days === 1 ? " day ago" : " days ago"); };
@@ -235,16 +235,16 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
     </div>}
 
     <div className="sd-account-compact-intro">
-      <div><span className="sd-kicker">YOUR SPACE WITH {businessName.toUpperCase()}</span><h1>Dumela, {customerGreeting}.</h1><p>{currentOrder ? "Your requests and conversations with Kavon, in one place." : "Your Kavon enquiries, in one place."}</p></div>
+      <div><span className="sd-kicker">YOUR KAVON ACCOUNT</span><h1>Dumela, {customerGreeting}.</h1><p>{currentOrder ? "Your requests, updates and conversations with Kavon — together in one place." : "Your Kavon requests and enquiries, all in one place."}</p></div>
       <button className="sd-account-store-link" onClick={onBrowse}>← Store</button>
     </div>
 
     <section className="sd-care-card" aria-labelledby="sd-care-title">
-      <div className="sd-care-topline"><div className="sd-care-heading"><span className="sd-kicker">YOUR CUSTOMER SPACE</span><h2 id="sd-care-title">Current request</h2></div><span className="sd-availability" style={{ "--availability-color": availabilityColor } as React.CSSProperties}><i />{availabilityLabel}</span></div>
+      <div className="sd-care-topline"><div className="sd-care-heading"><span className="sd-kicker">YOUR CUSTOMER SPACE</span><h2 id="sd-care-title">Your current request</h2></div><span className="sd-availability" style={{ "--availability-color": availabilityColor } as React.CSSProperties}><i />{availabilityLabel}</span></div>
       {currentOrder ? <>
         <div className="sd-care-request"><div><span className="sd-care-label">REQUEST DETAILS</span><h3>{currentOrder.serviceItems?.length ? currentOrder.serviceItems.map(item => item.name).join(" + ") : currentOrder.serviceName}</h3><p>Received {timeAgo(currentOrder.createdAt)} · {formatShortDate(currentOrder.createdAt)} · {typeof currentOrder.quotedPrice === "number" ? "Proposed quote · " + money(currentOrder.quotedPrice) : currentOrder.serviceItems?.some(item => item.specialId) ? "Special price captured · " + money(currentOrder.price) : currentOrder.serviceItems?.some(item => item.price === 0) ? "Quote to be confirmed" : "Catalogue estimate · " + money(currentOrder.price)}</p></div><span className="sd-care-status">{currentOrder.status}</span></div>
         {currentOrder.syncState && <div className={`sd-care-sync-status is-${currentOrder.syncState}`} role="status"><span aria-hidden="true">●</span> {syncStateLabel(currentOrder.syncState)}{currentOrder.syncState === "failed" && <button type="button" onClick={() => onRetryOrder(currentOrder)} disabled={!online}>Retry sync</button>}</div>}
-        <div className="sd-care-next"><span className="sd-care-label">WHAT HAPPENS NEXT</span><strong>{currentOrder.status === "New request" ? "Business review" : currentOrder.status === "Completed" ? "Request completed" : currentOrder.status === "Declined" ? "Request closed" : currentOrder.status === "Quote ready" ? "Your review" : currentOrder.status === "Reviewing" ? "Business reviewing" : currentOrder.status === "In progress" ? "Business working" : "Business handling"}</strong><p>{careMessage}</p>{lastBusinessUpdate && <small>Last business update · {formatShortDate(lastBusinessUpdate)}</small>}</div>
+        <div className="sd-care-next"><span className="sd-care-label">WHAT HAPPENS NEXT</span><strong>{currentOrder.status === "New request" ? "Kavon review" : currentOrder.status === "Completed" ? "Request completed" : currentOrder.status === "Declined" ? "Request closed" : currentOrder.status === "Quote ready" ? "Your review" : currentOrder.status === "Reviewing" ? "Kavon reviewing" : currentOrder.status === "In progress" ? "Kavon team working" : "Kavon team handling"}</strong><p>{careMessage}</p>{lastBusinessUpdate && <small>Last business update · {formatShortDate(lastBusinessUpdate)}</small>}</div>
         <button type="button" className="sd-care-conversation" onClick={() => { setOpenThread(currentOrder.id); document.getElementById("care-request-" + currentOrder.id)?.scrollIntoView({behavior:"smooth",block:"start"}); }}>Open conversation <span>↗</span></button>
       </> : <div className="sd-care-next sd-care-empty-state"><strong>Your next step starts here.</strong><p>{careMessage}</p><button type="button" className="sd-care-empty-action" onClick={selectedServices.length ? onContinueRequest : onBrowse}><span className="sd-care-action-mark" aria-hidden="true">{selectedServices.length ? "✓" : "＋"}</span><span className="sd-care-action-copy"><strong>{selectedServices.length ? `Continue with ${selectedServices.length} selected ${selectedServices.length === 1 ? "item" : "items"}` : "Browse the Store"}</strong><small>{selectedServices.length ? selectedServices.some(item => item.custom || item.price <= 0) ? "Review your request · Price to be confirmed" : `Review your request · ${money(selectedServices.reduce((sum, item) => sum + item.price, 0))}` : "Tap here to explore services and add items to your request."}</small></span><span className="sd-care-action-arrow" aria-hidden="true">→</span></button></div>}
     </section>
@@ -271,16 +271,16 @@ export default function AccountWorkspace({ businessName, currency, customerUid, 
     </nav>
 
     {(announcementActive && announcement.trim() || specials.length > 0) && <section className="sd-account-from-kavon" aria-label="Updates and current specials">
-      <div className="sd-account-detail-heading"><div><span className="sd-kicker">FROM PROSPEC</span><h2>What&apos;s happening</h2></div></div>
+      <div className="sd-account-detail-heading"><div><span className="sd-kicker">FROM KAVON</span><h2>What&apos;s happening</h2></div></div>
       {announcementActive && announcement.trim() && <details className="sd-account-collapsible sd-account-business-update">
-        <summary><span className="sd-account-update-summary"><strong>Business updates</strong><small>{announcement.trim().slice(0, 96)}{announcement.trim().length > 96 ? "…" : ""}</small></span><b>1 update</b></summary>
-        <div><span className="sd-kicker">{businessName.toUpperCase()}</span><h3>Business update</h3><p>{announcement.trim()}</p></div>
+        <summary><span className="sd-account-update-summary"><strong>Kavon updates</strong><small>{announcement.trim().slice(0, 96)}{announcement.trim().length > 96 ? "…" : ""}</small></span><b>1 update</b></summary>
+        <div><span className="sd-kicker">{businessName.toUpperCase()}</span><h3>Kavon update</h3><p>{announcement.trim()}</p></div>
       </details>}
       {specials.length > 0 && <details className="sd-account-collapsible sd-account-specials">
-        <summary><span>Current specials</span><b>{specials.length} {specials.length === 1 ? "offer" : "offers"}</b></summary>
+        <summary><span>Current specials from Kavon</span><b>{specials.length} {specials.length === 1 ? "offer" : "offers"}</b></summary>
         <div className="sd-account-special-list">
           {specials.map(special => <article key={special.id}>
-            <div><strong>{special.serviceName}</strong><small>{special.division}</small></div>
+            <div><strong>{special.serviceName}</strong><small>Service category · {special.division}</small></div>
             <div className="sd-account-special-pricing"><del>{money(special.regularPrice)}</del><strong>{money(special.specialPrice)}</strong><small>Save {money(Math.max(0, special.regularPrice - special.specialPrice))}</small></div>
             {special.endAt && <p>Until {new Date(special.endAt).toLocaleDateString("en-BW", { timeZone: "Africa/Gaborone", day: "numeric", month: "short", year: "numeric" })} · <SpecialCountdown endAt={special.endAt} /></p>}
           </article>)}
