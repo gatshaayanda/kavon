@@ -12,6 +12,10 @@ The current public service catalogue covers:
 - Hospitality and mobile bars
 - Creative direction and event concepts
 
+## Seeded Store catalogue
+
+The Store ships with a versioned Kavon event-services catalogue covering planning and coordination, event production, décor and styling, guest experience, guest logistics, event operations, hospitality, and creative direction. Launch items are enquiry-led; no unapproved fixed prices are published. The first owner Briefcase connection after this release performs a one-time migration of the shared `kavonPublic/storefront` document to the Kavon seed, removing the inherited multi-business catalogue and its unrelated specials, announcement and rewards settings. Customer profiles and enquiries are stored separately and are not changed by this migration. The seed version is recorded so the migration does not repeat on later owner sessions.
+
 ## Customer journey
 1. Browse the published Kavon service catalogue.
 2. Select one or more services and submit an enquiry with the requested date and project brief.
