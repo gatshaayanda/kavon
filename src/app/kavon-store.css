@@ -336,3 +336,7 @@ html{scroll-behavior:smooth;scroll-padding-top:90px}
  .sd-account-request-form .sd-enquiry-category-items label{grid-template-columns:18px minmax(0,1fr);gap:8px}
  .sd-account-request-form .sd-enquiry-category-items strong{grid-column:2}
 }
+
+.kavon-availability.is-available:before{background:#788b72}
+.kavon-availability.is-limited:before{background:#b7791f}
+.kavon-availability.is-unavailable:before{background:#a45e50}
