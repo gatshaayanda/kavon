@@ -15,11 +15,11 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "en",
     categories: ["business", "events", "lifestyle"],
     prefer_related_applications: false,
-    icons: [{ src: "/kavon-mark.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
+    icons: [{ src: "/kavonlogo.png", sizes: "any", type: "image/png", purpose: "any" }],
     shortcuts: [
-      { name: "Explore services", short_name: "Services", description: "Explore Kavon services", url: "/#services", icons: [{ src: "/kavon-mark.svg", sizes: "any", type: "image/svg+xml" }] },
-      { name: "My account", short_name: "Account", description: "Review your Kavon enquiries", url: "/?view=account", icons: [{ src: "/kavon-mark.svg", sizes: "any", type: "image/svg+xml" }] },
-      { name: "Owner Briefcase", short_name: "Briefcase", description: "Open the private Kavon workspace", url: "/#admin", icons: [{ src: "/kavon-mark.svg", sizes: "any", type: "image/svg+xml" }] }
+      { name: "Explore services", short_name: "Services", description: "Explore Kavon services", url: "/#services", icons: [{ src: "/kavonlogo.png", sizes: "any", type: "image/png" }] },
+      { name: "My account", short_name: "Account", description: "Review your Kavon enquiries", url: "/?view=account", icons: [{ src: "/kavonlogo.png", sizes: "any", type: "image/png" }] },
+      { name: "Owner Briefcase", short_name: "Briefcase", description: "Open the private Kavon workspace", url: "/#admin", icons: [{ src: "/kavonlogo.png", sizes: "any", type: "image/png" }] }
     ]
   };
 }
