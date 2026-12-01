@@ -5,12 +5,12 @@ export default function OfflinePage() {
     <main className="orderPage">
       <div className="orderWrap">
         <div className="orderHeader">
-          <Link href="/" className="logo"><span className="logoMark">P</span><span>Prospec Group</span></Link>
+          <Link href="/" className="logo"><span className="logoMark">K</span><span>Kavon Group</span></Link>
         </div>
         <section className="orderCard confirm">
           <div className="confirmIcon">📶</div>
           <span className="kicker">Offline mode</span>
-          <h1>Prospec Group is still here.</h1>
+          <h1>Kavon Group is still here.</h1>
           <p>The Store can reopen on this device without an internet connection. You may see older product details until you reconnect and refresh.</p>
           <p>Previously loaded customer information remains available from this device. Supported customer requests and text messages can be saved in Firestore and queued for sync when your connection returns. Keep this page open until the request shows as synced.</p>
           <p>The owner Briefcase needs an internet connection to save shared business changes. Do not treat an offline owner edit as published.</p>
