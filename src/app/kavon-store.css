@@ -265,3 +265,74 @@ html{scroll-behavior:smooth;scroll-padding-top:90px}
  .sd-account-message{max-width:96%}
 }
 @media(prefers-reduced-motion:reduce){.sd-account-compact *{scroll-behavior:auto}}
+
+/* Request composer, visually integrated with the Kavon account rather than a generic checkout. */
+.sd-account-compact .sd-account-request-form{margin:24px 0;padding:22px;background:#e9e3d6;border:1px solid rgba(23,40,32,.14);scroll-margin-top:18px}
+.sd-account-request-form .sd-request-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}
+.sd-account-request-form .sd-request-modal-head .sd-kicker{color:#788b72;font-size:9px;letter-spacing:.16em}
+.sd-account-request-form .sd-request-modal-head h2{margin:8px 0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:400;color:#172820}
+.sd-account-request-form .sd-request-modal-head p{max-width:620px;margin:0;color:#59645a;font-size:11px;line-height:1.65}
+.sd-account-request-form .sd-form-close{flex:0 0 36px;width:36px;height:36px;border:1px solid rgba(23,40,32,.2);background:#fffdf8;color:#243b30;font-size:20px;cursor:pointer}
+.sd-account-request-form .sd-order-form{display:grid;gap:16px}
+.sd-account-request-form .sd-request-progress{display:flex;align-items:center;gap:9px;padding:11px 13px;background:#f4f1e9;border:1px solid rgba(23,40,32,.1)}
+.sd-account-request-form .sd-request-progress>span{display:inline-flex;align-items:center;gap:6px;color:#899087;font-size:10px}
+.sd-account-request-form .sd-request-progress>span b{font-weight:500}
+.sd-account-request-form .sd-request-progress>span.is-current,.sd-account-request-form .sd-request-progress>span.is-complete{color:#243b30;font-weight:700}
+.sd-account-request-form .sd-request-progress>span.is-current b{font-weight:800}
+.sd-account-request-form .sd-request-progress>i{height:1px;flex:1;background:rgba(23,40,32,.16)}
+.sd-account-request-form .sd-request-step{display:grid;gap:15px}
+.sd-account-request-form .sd-request-step[hidden]{display:none}
+.sd-account-request-form .sd-form-heading{display:grid;gap:7px;padding:15px;background:#fffdf8;border:1px solid rgba(23,40,32,.1)}
+.sd-account-request-form .sd-form-heading>span{color:#788b72;font-size:9px;letter-spacing:.15em;font-weight:700}
+.sd-account-request-form .sd-form-heading>strong{font-family:Georgia,"Times New Roman",serif;font-size:20px;font-weight:400;line-height:1.2;overflow-wrap:anywhere}
+.sd-account-request-form .sd-form-heading>b{color:#243b30;font-size:12px}
+.sd-account-request-form .sd-form-heading small{color:#68736a;font-size:9px;font-weight:400}
+.sd-account-request-form .sd-catalogue-add{display:grid;gap:8px}
+.sd-account-request-form .sd-catalogue-add>label,.sd-account-request-form .sd-request-step>label,.sd-account-request-form .sd-form-two>label{display:grid;gap:7px;color:#243b30;font-size:10px;font-weight:700}
+.sd-account-request-form .sd-catalogue-add>div{display:flex;gap:8px}
+.sd-account-request-form input:not([type=checkbox]),.sd-account-request-form textarea{width:100%;min-width:0;min-height:43px;padding:10px 12px;border:1px solid rgba(23,40,32,.2);border-radius:0;background:#fffdf8;color:#172820;font:inherit;font-size:12px}
+.sd-account-request-form textarea{min-height:92px;resize:vertical}
+.sd-account-request-form .sd-catalogue-add>div button{flex:0 0 auto;padding:0 16px;border:1px solid #243b30;background:#243b30;color:#f4f1e9;font-size:10px;font-weight:700;cursor:pointer}
+.sd-account-request-form .sd-catalogue-add>small,.sd-account-request-form .sd-request-step>label>small{color:#68736a;font-size:9px;line-height:1.5;font-weight:400}
+.sd-account-request-form .sd-enquiry-services{display:grid;gap:10px}
+.sd-account-request-form .sd-enquiry-services-heading{display:flex;justify-content:space-between;gap:12px;color:#243b30;font-size:11px}
+.sd-account-request-form .sd-enquiry-services-heading span{color:#68736a;font-size:10px}
+.sd-account-request-form .sd-enquiry-services>p{margin:0;color:#68736a;font-size:10px;line-height:1.5}
+.sd-account-request-form .sd-enquiry-category{border:1px solid rgba(23,40,32,.14);background:#fffdf8}
+.sd-account-request-form .sd-enquiry-category>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;cursor:pointer;list-style:none}
+.sd-account-request-form .sd-enquiry-category>summary::-webkit-details-marker{display:none}
+.sd-account-request-form .sd-enquiry-category>summary span{font-size:11px;font-weight:700}
+.sd-account-request-form .sd-enquiry-category>summary b{color:#788b72;font-size:9px}
+.sd-account-request-form .sd-enquiry-category-items{display:grid;padding:0 13px 10px}
+.sd-account-request-form .sd-enquiry-category-items label{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:9px;padding:10px 0;border-top:1px solid rgba(23,40,32,.1);font-size:10px}
+.sd-account-request-form .sd-enquiry-category-items input[type=checkbox],.sd-account-request-form .sd-enquiry-notifications input[type=checkbox]{width:16px;height:16px;accent-color:#243b30}
+.sd-account-request-form .sd-enquiry-category-items strong{color:#243b30;font-size:10px;white-space:nowrap}
+.sd-account-request-form .sd-enquiry-category-items strong del{color:#899087;font-weight:400}
+.sd-account-request-form .sd-enquiry-category-items strong b{color:#788b72}
+.sd-account-request-form .sd-custom-request-items,.sd-account-request-form .sd-request-review{padding:14px;background:#fffdf8;border:1px solid rgba(23,40,32,.12)}
+.sd-account-request-form .sd-custom-request-items>strong,.sd-account-request-form .sd-request-review>strong{font-size:11px}
+.sd-account-request-form .sd-custom-request-items>div{display:flex;justify-content:space-between;gap:12px;padding-top:9px;font-size:10px}
+.sd-account-request-form .sd-custom-request-items button{border:0;background:transparent;color:#8c4438;font-size:10px;cursor:pointer}
+.sd-account-request-form .sd-request-review p{margin:7px 0;color:#59645a;font-size:10px;line-height:1.5}
+.sd-account-request-form .sd-request-review small{display:block;margin-top:10px;color:#788078;font-size:9px;line-height:1.55}
+.sd-account-request-form .sd-google-email-confirmation{display:grid;align-content:start;gap:5px;padding:12px;background:#fffdf8;border:1px solid rgba(23,40,32,.12)}
+.sd-account-request-form .sd-google-email-confirmation strong{font-size:10px}
+.sd-account-request-form .sd-google-email-confirmation span,.sd-account-request-form .sd-google-email-confirmation small{color:#68736a;font-size:9px;line-height:1.5}
+.sd-account-request-form .sd-enquiry-notifications{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:start;gap:8px;color:#243b30;font-size:10px}
+.sd-account-request-form .sd-enquiry-notifications span{grid-column:2;color:#68736a;font-size:9px;line-height:1.5}
+.sd-account-request-form .sd-request-step-actions{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-top:12px;border-top:1px solid rgba(23,40,32,.14)}
+.sd-account-request-form .sd-privacy-note{margin:0;color:#68736a;font-size:9px;text-align:right}
+@media(max-width:700px){
+ .sd-account-compact .sd-account-request-form{margin:18px 0;padding:15px}
+ .sd-account-request-form .sd-request-modal-head{gap:10px}
+ .sd-account-request-form .sd-request-progress{gap:6px;padding:10px 8px}
+ .sd-account-request-form .sd-request-progress>span{gap:4px;font-size:9px}
+ .sd-account-request-form .sd-request-progress>i{min-width:8px}
+ .sd-account-request-form .sd-catalogue-add>div{flex-direction:column}
+ .sd-account-request-form .sd-catalogue-add>div button{min-height:42px}
+ .sd-account-request-form .sd-form-two{display:grid;gap:13px}
+ .sd-account-request-form .sd-request-step-actions{flex-direction:column-reverse}
+ .sd-account-request-form .sd-request-step-actions button{width:100%;min-height:43px}
+ .sd-account-request-form .sd-enquiry-category-items label{grid-template-columns:18px minmax(0,1fr);gap:8px}
+ .sd-account-request-form .sd-enquiry-category-items strong{grid-column:2}
+}
