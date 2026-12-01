@@ -1,67 +1,45 @@
-# Prospec Group — Design Direction
+# Kavon Group — Design Direction
 
 ## Identity and audience
-A bold, youth-led Botswana business group serving organisations, SMEs, event teams, entrepreneurs and individuals who need marketing, sourcing, digital identity or print production. The brand is cheeky and confident, but operational details remain precise and credible.
+Kavon Group plans, produces and coordinates events and guest experiences in Botswana. The public experience should speak to people and organisations planning occasions that need thoughtful coordination, production, hospitality, logistics and execution.
 
-Voice: QWERTY — Quirky, Witty, Enthusiastic, Transcendent and Youthful.
-Public line: “We keep our noses in other people's business.”
-Persona: “Pitbulls of Branding.”
-Vision cue: “Annihilate” — a campaign statement, not a claim about customers or competitors.
+Positioning: **Events & Experiences**. Brand promise: **We envision. We create. We execute.**
+
+Do not use Prospec's identity, divisions, slogans or unrelated source-business language. Kavon should feel like an event and experience partner, not a generic catalogue template.
 
 ## Visual genre
-- Dominant: Character. The brand is expressive, youthful and recognisable; typography and copy carry personality.
-- Secondary: Loud on the public hero, division introductions and campaign/announcement moments.
-- Secondary: Data inside Account and the Owner Briefcase, where requests, quotes, dates and money need compact, readable hierarchy.
+- Dominant: **Atmosphere** — communicate anticipation, setting, detail and the quality of a considered guest experience.
+- Secondary: **Character** — use confident editorial typography and purposeful brand moments without making operational screens theatrical.
+- Operational surfaces: **Data** — customer requests, dates, service selections, status and owner records need calm, compact hierarchy.
 
 ## Typography
-- Wordmark: flowing script treatment, with clean sans-serif support.
-- Product/UI: system sans-serif / Inter-style stack. Use strong, compact headings; body copy remains readable and calm.
-- Avoid script for navigation, form labels, prices, statuses or operational data.
+- Use a confident editorial display face for key public statements, paired with a clean, highly readable sans-serif for navigation, forms and operational content.
+- Keep headings compact and purposeful. Body copy, form labels, prices and statuses must remain comfortably readable.
+- Never use decorative typography for navigation, form labels, prices, statuses or data.
 
 ## Colour and surfaces
-- Primary brand hue: Prospec teal/cyan #00B9C7.
-- Secondary: charcoal #20272D.
-- White is the clean contrast/surface colour, not a reason to introduce more decorative hues.
-- Neutral surfaces and borders carry most content. Semantic status colours remain restrained and are paired with text.
-- No low-contrast teal body text on charcoal or white; check real foreground/background pairs.
+- Primary direction: deep forest green (current application theme `#172820`) with warm cream / paper surfaces (current manifest background `#f4f1e9`).
+- Use restrained dark ink, neutral borders and muted supporting text. Semantic status colours must remain legible and paired with words or icons.
+- Avoid Prospec teal/cyan, unrelated inherited brand palettes and low-contrast combinations.
+- Treat these tokens as the current implemented direction; do not introduce a new palette casually.
 
 ## Imagery and composition
-- Use real Prospec work, print products, NFC interactions, sourcing and campaign imagery when approved assets are published through the owner Briefcase.
-- Until then, use clearly labelled illustrative category imagery. Never imply stock photography is completed Prospec work; never invent client logos or testimonials.
-- Public flow: concise brand statement → compact expandable departments → searchable/filterable catalogue → customer Account request → clear status feedback. Keep public contact details secondary; do not publish phone numbers as primary conversion paths.
-- Catalogue browsing uses progressive disclosure: short scannable cards, two-line description limits and expanded detail only when needed. Department filters remain visible and products from related offerings remain comparable.
-- Account: selected items, request details, next step, updates and receipt/request record. Keep it task-first.
-- Briefcase: compact owner overview, incoming enquiries, quote/status actions, catalogue management and financial records. Data density belongs here, not in the public hero.
+- Prioritise event environments, atmosphere, styling, production details, hospitality and guest movement where genuine approved media is available.
+- Use owner-published Kavon media when available. Do not imply illustrative or stock imagery is completed Kavon work.
+- Public Store: concise brand statement → clear service categories → scannable offerings → direct enquiry action. Make it obvious what Kavon does and what the visitor should do next.
+- Customer Account: selected services, enquiry details, progress, messages and receipts. Keep it task-first and avoid unnecessary onboarding.
+- Owner Briefcase: compact overview and clear operational sections. Use progressive disclosure for specialist editors and secondary settings.
+- Avoid generic card grids, oversized empty hero areas, long explanatory copy and decorative clutter.
 
 ## Density, motion and interaction
-- Mobile-first. Short sections, compact rows, clear labels, readable type and touch-sized controls.
-- Use division filters to reduce catalogue scanning. Keep all catalogue products requestable.
-- Every unpriced product uses a visible “Quote on request” label and still enters the same enquiry flow.
-- Motion is purposeful and brief; honour reduced-motion preferences.
-- Announcements are owner-published content, not hard-coded launch claims.
+- Mobile-first, responsive and touch-friendly. Desktop should expand naturally without dictating the mobile composition.
+- Keep service descriptions scannable; reveal secondary detail only when requested.
+- Every primary action must lead to a real customer or owner workflow. Show honest loading, saved, pending, offline and error states.
+- Motion should support orientation or feedback, remain brief and honour reduced-motion preferences.
+- Never invent testimonials, client logos, event photographs, availability, urgency, performance metrics or service capabilities.
 
-## Protected behavior and boundaries
-- Preserve the inherited PWA install event lifecycle, inline install-card placement, iOS guidance, embedded-browser handoff, offline shell, cache update and refresh behavior.
-- Preserve the inherited scripted ServiceGuide behavior; change only Prospec identity and task-specific copy/actions.
-- The live Prospec Store uses the supplied `theworks-f4957` Firestore project for the public catalogue, customer-owned enquiries and request messages; the owner Briefcase reads and updates shared records through its server-authenticated API. Customer identity is persistent Anonymous Auth on the same browser/device, not a recoverable cross-device account. Owner notes and local activity counters remain browser-local. Do not claim email/push delivery, payment-gateway capture or cross-device account recovery.
-- Do not change Firebase project IDs, secrets, Firestore rules or storage configuration without verified Prospec configuration and authorization.
-
-
-## Owner Briefcase information architecture
-The Briefcase is organised around Prospec's actual operating rhythm, not inherited generic Business OS labels:
-- Overview: shift/session, customer-facing availability, requests needing attention, current pipeline and next actions.
-- Client work: customer directory, incoming enquiries, quote/status/payment actions and customer conversation.
-- Finance: currency, payment records, expenses, receipt/business details and finance insights.
-- Store & offers: business identity, division-facing catalogue, product/service media, storefront preview and customer announcements.
-- Notes: private working notes.
-- Performance: recorded activity, customer journey and directional conversion/operations measures.
-The four divisions remain visible in the workspace: Prospec AG (marketing & advertising), Prospec Supplies (procurement & sourcing), Prospec NFC (digital identity, NFC & QR), and Prospec AG Printing (print & branded production). Do not imply separate division-specific pipelines exist until implemented.
-
-### Usability principles applied
-- Recognition over recall: use explicit task names and keep division context visible. Avoid icon-only navigation for core work.
-- Progressive disclosure: keep the six main work areas visible; retain specialist editors and less-frequent controls inside their relevant area.
-- Match the user's language: prefer enquiries, client work, sourcing, print production, offers, receipts and payments over generic system jargon.
-- Visibility of system status: keep shift state, availability and data-scope labels visible; clearly distinguish local preview records from shared records.
-- Readability is a functional requirement: operational labels and helper copy should not be microtext; form controls must remain comfortably legible on mobile.
-
-Research basis: Nielsen Norman Group, [10 Usability Heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/), [Progressive Disclosure](https://www.nngroup.com/articles/progressive-disclosure/), and [Recognition and Recall](https://www.nngroup.com/articles/recognition-and-recall/).
+## Protected behavior
+- Preserve the customer identity and Google-linking behavior, UID-scoped records, customer offline cache and queued-write acknowledgement.
+- Preserve owner server-session authorization, protected workspace persistence, UploadThing owner media authorization, Specials lifecycle and immutable enquiry snapshots.
+- Preserve the existing PWA installation event lifecycle, install-card placement and state, iOS guidance, embedded-browser handling, service-worker cache strategy and update behavior.
+- Do not alter Firebase project configuration, rules, credentials or integrations as part of visual work.
